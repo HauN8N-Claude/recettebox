@@ -1,21 +1,27 @@
 /**
  * Paywall in-app — déclenché depuis le profil ou quand un user free atteint
- * son quota de 3 imports à vie (cf. Edge Function imports/ code QUOTA_FREE_REACHED).
+ * son quota de 1 import offert à vie (cf. Edge Function imports/ code QUOTA_FREE_REACHED).
  *
  * UI clonée de app/onboarding/paywall-compare.tsx pour la cohérence visuelle.
  * Différences avec la version onboarding :
  *   - bouton de fermeture (X) en haut à droite
- *   - CTA "Commencer Premium" ouvre une alerte "bientôt" en V1.0 (le branchement
- *     RevenueCat / StoreKit viendra en Phase C, après obtention du compte
- *     Apple Developer)
+ *   - CTA "Commencer Premium" déclenche l'achat in-app réel (RevenueCat /
+ *     StoreKit, cf. hooks/usePurchases + lib/purchases)
+ *   - bouton "Restaurer mes achats" (exigence App Store) + liens CGU/Confidentialité
  *   - dismiss → router.back()
  *
- * TODO Phase C : extraire le contenu commun avec paywall-compare en un
- * composant <PaywallContent /> partagé, et brancher l'achat in-app réel.
+ * Sur web / Expo Go / build sans clé RevenueCat, l'achat est inopérant
+ * (supported=false) : le CTA affiche une alerte "indisponible", les prix
+ * dessinés restent affichés. Les prix réels (localisés App Store) remplacent
+ * automatiquement les prix dessinés dès que l'offre RevenueCat est chargée.
+ *
+ * TODO : extraire le contenu commun avec paywall-compare en un composant
+ * <PaywallContent /> partagé.
  */
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Platform,
   Pressable,
@@ -31,8 +37,7 @@ import * as Haptics from "expo-haptics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 import { Reveal } from "@/components/Reveal";
-
-type PlanId = "weekly" | "monthly" | "annual" | "lifetime";
+import { usePurchases, type PlanId } from "@/hooks/usePurchases";
 
 type Plan = {
   id: PlanId;
@@ -45,14 +50,14 @@ type Plan = {
 
 const PLANS: Plan[] = [
   { id: "weekly", title: "Hebdomadaire", price: "3,49€", period: "/ semaine" },
-  { id: "monthly", title: "Mensuel", price: "7,99€", period: "/ mois" },
+  { id: "monthly", title: "Mensuel", price: "5,99€", period: "/ mois" },
   {
     id: "annual",
     title: "Annuel",
     price: "49,99€",
     period: "/ an",
     trial: "Soit 4,17€ / mois",
-    badge: "Économise 48%",
+    badge: "Économise 30%",
   },
   { id: "lifetime", title: "À vie", price: "119,99€", period: "paiement unique" },
 ];
@@ -67,6 +72,10 @@ export default function PaywallScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<PlanId>("annual");
+  const [purchasing, setPurchasing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+
+  const { supported, purchase, restore, priceFor } = usePurchases();
 
   const haptic = (style: Haptics.ImpactFeedbackStyle) => {
     if (Platform.OS !== "web") {
@@ -87,13 +96,70 @@ export default function PaywallScreen() {
     }
   };
 
-  const onContinue = () => {
+  const onContinue = async () => {
+    if (purchasing || restoring) return;
     haptic(Haptics.ImpactFeedbackStyle.Medium);
-    Alert.alert(
-      "L'achat Premium arrive très vite",
-      "On est en phase finale d'intégration. Pour devenir beta-testeur, contacte-nous via ton profil. Merci de ton intérêt !",
-      [{ text: "OK" }],
-    );
+
+    if (!supported) {
+      Alert.alert(
+        "Achat indisponible",
+        "Les achats in-app ne sont pas disponibles sur cet appareil pour le moment. Réessaie depuis l'application iOS.",
+        [{ text: "OK" }],
+      );
+      return;
+    }
+
+    setPurchasing(true);
+    try {
+      const res = await purchase(selected);
+      if (res.ok) {
+        haptic(Haptics.ImpactFeedbackStyle.Heavy);
+        Alert.alert(
+          "Bienvenue en Premium 🎉",
+          "Tes imports sont désormais illimités. Bon appétit !",
+          [{ text: "Super", onPress: close }],
+        );
+      } else if (res.cancelled) {
+        // L'utilisateur a fermé la feuille d'achat — rien à signaler.
+      } else if (res.reason === "package_introuvable") {
+        Alert.alert(
+          "Formule indisponible",
+          "Cette formule n'est pas disponible pour l'instant. Choisis-en une autre ou réessaie plus tard.",
+          [{ text: "OK" }],
+        );
+      } else {
+        Alert.alert(
+          "Achat impossible",
+          "Une erreur est survenue pendant l'achat. Réessaie dans un instant.",
+          [{ text: "OK" }],
+        );
+      }
+    } finally {
+      setPurchasing(false);
+    }
+  };
+
+  const onRestore = async () => {
+    if (purchasing || restoring) return;
+    setRestoring(true);
+    try {
+      const premium = await restore();
+      Alert.alert(
+        premium ? "Premium restauré ✅" : "Aucun achat trouvé",
+        premium
+          ? "Ton abonnement a bien été restauré sur ce compte."
+          : "Aucun achat à restaurer sur ce compte App Store.",
+        [{ text: "OK", onPress: premium ? close : undefined }],
+      );
+    } catch {
+      Alert.alert(
+        "Restauration impossible",
+        "Impossible de restaurer tes achats pour le moment. Réessaie plus tard.",
+        [{ text: "OK" }],
+      );
+    } finally {
+      setRestoring(false);
+    }
   };
 
   return (
@@ -184,7 +250,9 @@ export default function PaywallScreen() {
                     </View>
 
                     <View style={styles.planRight}>
-                      <Text style={styles.planPrice}>{p.price}</Text>
+                      <Text style={styles.planPrice}>
+                        {priceFor(p.id, p.price)}
+                      </Text>
                       <Text style={styles.planPeriod}>{p.period}</Text>
                     </View>
                   </View>
@@ -210,12 +278,49 @@ export default function PaywallScreen() {
       >
         <PressableScale
           onPress={onContinue}
-          style={styles.cta}
+          style={[styles.cta, (purchasing || restoring) && styles.ctaDisabled]}
           scaleTo={0.97}
           haptic={false}
+          disabled={purchasing || restoring}
         >
-          <Text style={styles.ctaText}>Commencer Premium</Text>
+          {purchasing ? (
+            <ActivityIndicator color={Colors.creme} />
+          ) : (
+            <Text style={styles.ctaText}>Commencer Premium</Text>
+          )}
         </PressableScale>
+
+        <View style={styles.footerLinks}>
+          <Pressable
+            onPress={onRestore}
+            hitSlop={8}
+            disabled={purchasing || restoring}
+            accessibilityRole="button"
+            accessibilityLabel="Restaurer mes achats"
+          >
+            <Text style={styles.footerLink}>
+              {restoring ? "Restauration…" : "Restaurer mes achats"}
+            </Text>
+          </Pressable>
+          <Text style={styles.footerDot}>·</Text>
+          <Pressable
+            onPress={() => router.push("/legal/terms")}
+            hitSlop={8}
+            accessibilityRole="link"
+            accessibilityLabel="Conditions d'utilisation"
+          >
+            <Text style={styles.footerLink}>CGU</Text>
+          </Pressable>
+          <Text style={styles.footerDot}>·</Text>
+          <Pressable
+            onPress={() => router.push("/legal/privacy")}
+            hitSlop={8}
+            accessibilityRole="link"
+            accessibilityLabel="Politique de confidentialité"
+          >
+            <Text style={styles.footerLink}>Confidentialité</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -394,10 +499,33 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
+  ctaDisabled: {
+    opacity: 0.7,
+  },
   ctaText: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 16,
     color: Colors.creme,
     letterSpacing: 0.2,
+  },
+  footerLinks: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 14,
+  },
+  footerLink: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 12,
+    color: Colors.cacao,
+    textDecorationLine: "underline",
+  },
+  footerDot: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 12,
+    color: Colors.cacao,
+    opacity: 0.6,
   },
 });

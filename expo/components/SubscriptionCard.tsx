@@ -17,7 +17,7 @@ import { Colors, Radius } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 
-const FREE_QUOTA = 3;
+const FREE_QUOTA = 1;
 
 type QuotaRow = {
   plan: "free" | "premium_monthly" | "premium_annual" | null;

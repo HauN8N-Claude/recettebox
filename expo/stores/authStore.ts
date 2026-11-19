@@ -4,6 +4,10 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { registerPushTokenForUser } from "@/lib/pushNotifications";
 import {
+  identifyPurchasesUser,
+  logOutPurchases,
+} from "@/lib/purchases";
+import {
   hydrateOnboardingFromProfile,
   resyncIfNeeded,
 } from "@/lib/api/profile";
@@ -83,6 +87,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // un push token (réinstall, nouveau device, etc.). Best-effort.
         if (data.session?.user?.id) {
           registerPushTokenForUser(data.session.user.id).catch(() => {});
+          // Associe les achats RevenueCat à cet utilisateur (app_user_id).
+          identifyPurchasesUser(data.session.user.id).catch(() => {});
           // B6.3 : tentative d'hydratation du profil onboarding depuis la BD
           // (cas réinstall / changement de device) + rejeu du sync si B6.2
           // avait foiré au signup. Fire-and-forget, ne bloque pas le boot.
@@ -104,10 +110,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // pour ce device. Best-effort, ne bloque pas l'auth si ça plante.
       if (event === "SIGNED_IN" && session?.user?.id) {
         registerPushTokenForUser(session.user.id).catch(() => {});
+        // Associe les achats RevenueCat à cet utilisateur (app_user_id).
+        identifyPurchasesUser(session.user.id).catch(() => {});
         // B6.3 : même logique que dans init(), pour le cas login (pas le signup
         // qui appelle déjà syncOnboardingProfile en direct via signup.tsx).
         hydrateOnboardingFromProfile().catch(() => {});
         resyncIfNeeded().catch(() => {});
+      }
+      // À la déconnexion, on repasse RevenueCat en anonyme pour ne pas lier les
+      // achats du prochain compte connecté sur ce device.
+      if (event === "SIGNED_OUT") {
+        logOutPurchases().catch(() => {});
       }
     });
   },

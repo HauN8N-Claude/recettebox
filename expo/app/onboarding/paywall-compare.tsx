@@ -30,20 +30,20 @@ type Plan = {
 
 const PLANS: Plan[] = [
   { id: "weekly", title: "Hebdomadaire", price: "3,49€", period: "/ semaine" },
-  { id: "monthly", title: "Mensuel", price: "6,99€", period: "/ mois" },
+  { id: "monthly", title: "Mensuel", price: "5,99€", period: "/ mois" },
   {
     id: "annual",
     title: "Annuel",
     price: "49,99€",
     period: "/ an",
     trial: "Soit 4,17€ / mois",
-    badge: "Économise 40%",
+    badge: "Économise 30%",
   },
   { id: "lifetime", title: "À vie", price: "119,99€", period: "paiement unique" },
 ];
 
 const BENEFITS = [
-  "3 imports gratuits pour découvrir",
+  "1 import offert pour découvrir",
   "Imports illimités depuis TikTok & Instagram",
   "Liste de courses générée automatiquement",
   "Toutes tes recettes synchronisées",

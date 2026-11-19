@@ -30,6 +30,7 @@ import { Platform, View } from "react-native";
 import { Colors } from "@/constants/theme";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ShareIntentHandler } from "@/components/ShareIntentHandler";
+import { configurePurchases } from "@/lib/purchases";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -206,6 +207,10 @@ export default function RootLayout() {
   const authReady = useAuthStore((s) => s.ready);
 
   useEffect(() => {
+    // Configure RevenueCat AVANT initAuth : ainsi, si une session existe déjà
+    // au boot, authStore pourra identifier l'utilisateur (Purchases.logIn).
+    // Idempotent + no-op sur web / Expo Go / sans clé API.
+    configurePurchases();
     initAuth();
   }, [initAuth]);
 
