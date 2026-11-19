@@ -44,7 +44,7 @@ export function logWhisperCost(args: {
 }
 
 export function logAnthropicCost(args: {
-  module: "vision" | "fusion";
+  module: "vision" | "fusion" | "nutrition";
   model: string;
   inputTokens: number;
   outputTokens: number;

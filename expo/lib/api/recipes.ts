@@ -16,7 +16,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/lib/supabase";
-import type { Recipe, RecipeSource } from "@/constants/mockData";
+import type { Recipe, RecipeNutrition, RecipeSource } from "@/constants/mockData";
 
 // ============================================================================
 // Types BD (snake_case, reflet du schéma SQL)
@@ -54,9 +54,32 @@ type DbStepRow = {
 };
 
 type DbRecipeWithRelations = DbRecipeRow & {
+  nutrition?: unknown;
   recipe_ingredients: DbIngredientRow[];
   recipe_steps: DbStepRow[];
 };
+
+function parseNutrition(raw: unknown): RecipeNutrition | null {
+  if (!raw || typeof raw !== "object") return null;
+  const n = raw as Partial<RecipeNutrition>;
+  const p = n.perServing;
+  if (!p || typeof p.kcal !== "number") return null;
+  const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : 0);
+  return {
+    perServing: {
+      kcal: num(p.kcal),
+      protein: num(p.protein),
+      carbs: num(p.carbs),
+      fat: num(p.fat),
+      sugars: num(p.sugars),
+      fiber: num(p.fiber),
+      salt: num(p.salt),
+    },
+    matchedCount: num(n.matchedCount),
+    totalCount: num(n.totalCount),
+    reliable: n.reliable === true,
+  };
+}
 
 // ============================================================================
 // Mappers BD → type client
@@ -120,6 +143,7 @@ function mapRecipeWithRelations(row: DbRecipeWithRelations): Recipe {
     ...mapRecipeBase(row),
     ingredients,
     steps,
+    nutrition: parseNutrition(row.nutrition),
   };
 }
 
@@ -165,7 +189,9 @@ export async function fetchRecipeById(id: string): Promise<Recipe | null> {
   const { data, error } = await supabase
     .from("recipes")
     .select(
-      `${RECIPE_LIST_COLUMNS},
+      // "*" plutôt qu'une liste : la fiche reste lisible même si la colonne
+      // nutrition n'existe pas encore en base.
+      `*,
        recipe_ingredients(name, quantity, position),
        recipe_steps(content, position)`,
     )

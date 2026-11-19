@@ -25,6 +25,12 @@ export const PREVIEW_RECIPE: Recipe = {
   cookedCount: 0,
   isFavorite: false,
   importedAt: new Date().toISOString(),
+  nutrition: {
+    perServing: { kcal: 695, protein: 18.8, carbs: 67.6, fat: 36.6, sugars: 3.1, fiber: 6.8, salt: 0.28 },
+    matchedCount: 8,
+    totalCount: 8,
+    reliable: true,
+  },
   ingredients: [
     { name: "Pâtes", quantity: "400 g" },
     { name: "Avocat bien mûr", quantity: "2" },

@@ -19,6 +19,22 @@ export type Recipe = {
   importedAt: string;
   cookedCount: number;
   isFavorite: boolean;
+  nutrition?: RecipeNutrition | null;
+};
+
+export type RecipeNutrition = {
+  perServing: {
+    kcal: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    sugars: number;
+    fiber: number;
+    salt: number;
+  };
+  matchedCount: number;
+  totalCount: number;
+  reliable: boolean;
 };
 
 export const currentUser = {

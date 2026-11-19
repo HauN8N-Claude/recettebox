@@ -22,6 +22,7 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().min(20),
   ANTHROPIC_MODEL_VISION: z.string().default("claude-haiku-4-5"),
   ANTHROPIC_MODEL_FUSION: z.string().default("claude-sonnet-4-6"),
+  ANTHROPIC_MODEL_NUTRITION: z.string().default("claude-haiku-4-5"),
 
   // Social API
   SOCIAL_API_PROVIDER: z

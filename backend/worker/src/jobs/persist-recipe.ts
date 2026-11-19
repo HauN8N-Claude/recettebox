@@ -5,6 +5,8 @@
 import { supabase, uploadMedia } from "../lib/supabase.js";
 import type { Recipe } from "../schemas/recipe.js";
 import type { FetchedPost } from "../providers/social-api.js";
+import type { RecipeNutrition } from "../modules/nutrition.js";
+import { logger } from "../lib/logger.js";
 
 export async function persistRecipe(params: {
   userId: string;
@@ -13,8 +15,9 @@ export async function persistRecipe(params: {
   post: FetchedPost;
   sourceUrl: string;
   coverImageBytes: Buffer | null;
+  nutrition?: RecipeNutrition | null;
 }): Promise<string> {
-  const { userId, jobId, recipe, post, sourceUrl, coverImageBytes } = params;
+  const { userId, jobId, recipe, post, sourceUrl, coverImageBytes, nutrition } = params;
 
   // 1. Insert recipes (sans image_url encore — on l'upload après pour avoir l'id)
   const { data: inserted, error: insertErr } = await supabase
@@ -55,6 +58,15 @@ export async function persistRecipe(params: {
 
   if (imageUrl) {
     await supabase.from("recipes").update({ image_url: imageUrl }).eq("id", recipeId);
+  }
+
+  // Écriture séparée : si la colonne n'existe pas encore en base, l'import reste OK.
+  if (nutrition) {
+    const { error: nutErr } = await supabase
+      .from("recipes")
+      .update({ nutrition })
+      .eq("id", recipeId);
+    if (nutErr) logger.warn("Nutrition write failed (non-blocking)", { recipeId, error: nutErr.message });
   }
 
   // 3. Insert ingredients (bulk)

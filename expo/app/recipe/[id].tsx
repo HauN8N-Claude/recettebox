@@ -36,6 +36,7 @@ import { useOnboardingStore } from "@/stores/onboardingStore";
 import { Reveal } from "@/components/Reveal";
 import { PressableScale } from "@/components/PressableScale";
 import { SourceIcon } from "@/components/SourceIcon";
+import { NutritionCard } from "@/components/NutritionCard";
 import { useSeenRecipesStore } from "@/stores/seenRecipesStore";
 import { useServingsStore } from "@/stores/servingsStore";
 
@@ -499,6 +500,15 @@ export default function RecipeDetailScreen() {
             </View>
           </View>
         </Reveal>
+
+        {recipe.nutrition && (
+          <Reveal delay={540}>
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>Valeurs nutritionnelles · par portion</Text>
+              <NutritionCard nutrition={recipe.nutrition} />
+            </View>
+          </Reveal>
+        )}
 
         {/* Steps */}
         <Reveal delay={600}>

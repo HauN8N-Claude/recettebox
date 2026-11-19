@@ -19,6 +19,7 @@ import { getSocialApiProvider, type FetchedPost } from "../providers/social-api.
 import { dispatchPipeline } from "../pipelines/dispatcher.js";
 import { persistRecipe } from "./persist-recipe.js";
 import type { Recipe } from "../schemas/recipe.js";
+import { computeNutrition, type RecipeNutrition } from "../modules/nutrition.js";
 
 // -----------------------------------------------------------------------------
 // Cache URL communautaire (B5.4)
@@ -54,6 +55,7 @@ interface CachedImport {
   authorHandle: string | null;
   thumbnailUrl: string | null;
   imageUrl: string | null;
+  nutrition?: RecipeNutrition | null;
 }
 
 interface JobRow {
@@ -131,6 +133,8 @@ export async function runImportJob(jobId: string): Promise<void> {
           thumbnailUrl: cd.imageUrl ?? cd.thumbnailUrl ?? undefined,
         };
 
+        const nutrition = cd.nutrition ?? (await computeNutrition(cd.recipe, { log }));
+
         const recipeId = await persistRecipe({
           userId: job.user_id,
           jobId,
@@ -138,6 +142,7 @@ export async function runImportJob(jobId: string): Promise<void> {
           post: fakePost,
           sourceUrl: job.source_url,
           coverImageBytes: null,
+          nutrition,
         });
 
         await supabase
@@ -209,6 +214,9 @@ export async function runImportJob(jobId: string): Promise<void> {
       return;
     }
 
+    // 3.bis Nutrition (non bloquant : null si échec)
+    const nutrition = await computeNutrition(output.recipe, { log });
+
     // 4. Persiste
     const recipeId = await persistRecipe({
       userId: job.user_id,
@@ -217,6 +225,7 @@ export async function runImportJob(jobId: string): Promise<void> {
       post,
       sourceUrl: job.source_url,
       coverImageBytes: output.coverImageBytes,
+      nutrition,
     });
 
     // 4.bis Cache URL communautaire (B5.4) — non bloquant
@@ -234,6 +243,7 @@ export async function runImportJob(jobId: string): Promise<void> {
         authorHandle: post.authorHandle ?? null,
         thumbnailUrl: post.thumbnailUrl ?? null,
         imageUrl: persistedRecipe?.image_url ?? null,
+        nutrition,
       };
 
       await supabase.from("import_cache").upsert(
