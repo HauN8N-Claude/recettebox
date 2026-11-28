@@ -22,7 +22,7 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.recettebox.app",
+      "bundleIdentifier": "com.recettebox.ios",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }

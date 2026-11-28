@@ -9,3 +9,7 @@ dist
 *.log
 .bin/
 *.exe
+
+# caches locaux (Supabase CLI, Claude)
+backend/supabase/.temp/
+.claude/
