@@ -348,7 +348,7 @@ export default function RecipeDetailScreen() {
               icon={
                 <ChefHat size={16} color={Colors.cacao} strokeWidth={1.8} />
               }
-              label="Préparation"
+              label="Prépa"
               value={`${recipe.prepTimeMinutes} min`}
             />
             <View style={styles.metaDivider} />
@@ -580,9 +580,13 @@ function MetaItem({
     <View style={styles.metaItem}>
       <View style={styles.metaIconRow}>
         {icon}
-        <Text style={styles.metaLabel}>{label}</Text>
+        <Text style={styles.metaLabel} numberOfLines={1} adjustsFontSizeToFit>
+          {label}
+        </Text>
       </View>
-      <Text style={styles.metaValue}>{value}</Text>
+      <Text style={styles.metaValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -723,6 +727,7 @@ const styles = StyleSheet.create({
   },
   metaItem: {
     flex: 1,
+    minWidth: 0,
     alignItems: "flex-start",
     gap: 6,
   },
@@ -730,8 +735,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    maxWidth: "100%",
   },
   metaLabel: {
+    flexShrink: 1,
     fontFamily: "Inter_500Medium",
     fontSize: 11,
     color: Colors.cacao,

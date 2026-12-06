@@ -52,7 +52,8 @@ function detectPlatform(rawUrl: string): Platform | null {
 // -----------------------------------------------------------------------------
 // Pivot V1.0 (13/05/2026) : free = 3 imports à vie, pas 3 / mois.
 // Pivot monétisation (09/11/2026) : free = 1 import offert, puis paywall.
-const QUOTA_FREE_LIFETIME = 1;
+// V1.0 gratuite (02/12/2026) : 10 imports offerts, aucun achat proposé.
+const QUOTA_FREE_LIFETIME = 10;
 const QUOTA_PREMIUM_DISPLAYED = 30;
 const QUOTA_PREMIUM_HARD_CAP_30D = 60;
 const RATE_LIMIT_PREMIUM_AFTER_30_SECONDS = 30 * 60; // 1 import / 30 min au-delà de 30
@@ -81,7 +82,7 @@ async function checkQuota(
     if ((data.imports_lifetime ?? 0) >= QUOTA_FREE_LIFETIME) {
       return {
         ok: false,
-        reason: `Tu as utilisé tes ${QUOTA_FREE_LIFETIME} imports gratuits. Passe en premium pour continuer.`,
+        reason: `Tu as utilisé tes ${QUOTA_FREE_LIFETIME} imports offerts. De nouvelles formules arrivent très bientôt !`,
         code: "QUOTA_FREE_REACHED",
       };
     }

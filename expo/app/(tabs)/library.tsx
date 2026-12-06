@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BookOpen, Heart, Search, X } from "lucide-react-native";
+import { BookOpen, Heart, Plus, Search, X } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
 import { Colors, Radius, Spacing } from "@/constants/theme";
@@ -107,6 +107,15 @@ export default function LibraryScreen() {
               </Text>
             </View>
             {__DEV__ ? <DevToggle mode={mode} onToggle={toggleMode} /> : null}
+            <PressableScale
+              onPress={() => router.push("/import")}
+              style={styles.addBtn}
+              scaleTo={0.92}
+              haptic
+              accessibilityLabel="Coller un lien de recette"
+            >
+              <Plus size={20} color={Colors.creme} strokeWidth={2.4} />
+            </PressableScale>
           </View>
         </Reveal>
 
@@ -457,6 +466,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.cacao,
     marginTop: 4,
+  },
+  addBtn: {
+    width: 40,
+    height: 40,
+    marginLeft: 10,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.terracotta,
   },
   devToggle: {
     flexDirection: "row",

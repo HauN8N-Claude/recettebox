@@ -18,7 +18,7 @@ import * as Clipboard from "expo-clipboard";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 
-const SUPPORT_EMAIL = "support@recettebox.app";
+const SUPPORT_EMAIL = "contact@recettebox.app";
 const SUPPORT_SUBJECT = "Demande d'assistance — RecetteBox";
 
 export default function HelpScreen() {

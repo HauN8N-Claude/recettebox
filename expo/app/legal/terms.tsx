@@ -12,7 +12,7 @@ import { ArrowLeft } from "lucide-react-native";
 import { Colors, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 
-const LAST_UPDATED = "30 octobre 2026";
+const LAST_UPDATED = "2 décembre 2026";
 
 export default function TermsScreen() {
   const insets = useSafeAreaInsets();
@@ -45,253 +45,226 @@ export default function TermsScreen() {
 
         <Section title="1. Préambule">
           <P>
-            Les présentes Conditions Générales d&apos;Utilisation (ci-après «{" "}
+            Les présentes Conditions Générales d&apos;Utilisation («{" "}
             <B>CGU</B> ») régissent l&apos;utilisation de l&apos;application
-            mobile <B>RecetteBox</B> (ci-après « l&apos;Application »), éditée
-            par [à compléter].
+            mobile <B>RecetteBox</B> (« l&apos;Application »), éditée par{" "}
+            <B>POLYNETAI GROWTH CONSULTING LLC</B> (« l&apos;Éditeur »).
           </P>
           <P>
             En téléchargeant, en installant ou en utilisant l&apos;Application,
-            vous reconnaissez avoir lu, compris et accepté sans réserve
-            l&apos;intégralité des présentes CGU. Si vous n&apos;acceptez pas
-            ces conditions, vous devez cesser d&apos;utiliser
-            l&apos;Application.
+            vous acceptez les présentes CGU. Si vous ne les acceptez pas, vous
+            devez cesser d&apos;utiliser l&apos;Application.
+          </P>
+          <P>
+            Pour les utilisateurs iOS, les présentes CGU complètent le contrat
+            de licence standard d&apos;Apple pour les applications (Apple
+            Standard EULA).
           </P>
         </Section>
 
         <Section title="2. Identification de l'éditeur">
           <P>
-            <B>Éditeur :</B> [à compléter], [forme juridique à compléter] au capital
-            de [à compléter].
+            <B>Éditeur :</B> POLYNETAI GROWTH CONSULTING LLC, société à
+            responsabilité limitée (LLC) enregistrée dans l&apos;État du
+            Wyoming (États-Unis).
           </P>
           <P>
-            <B>Siège social :</B> [adresse à compléter].
+            <B>Siège :</B> 1603 Capitol Ave, Suite 413G-1641, Cheyenne, WY
+            82001, États-Unis.
           </P>
           <P>
-            <B>Immatriculation :</B> [SIRET à compléter].
-          </P>
-          <P>
-            <B>Directeur de la publication :</B> [à compléter].
-          </P>
-          <P>
-            <B>Contact :</B> support@recettebox.app.
+            <B>Contact :</B> contact@recettebox.app
           </P>
         </Section>
 
-        <Section title="3. Hébergement des données">
-          <P>
-            Les données de l&apos;Application sont hébergées par :
-          </P>
+        <Section title="3. Hébergement">
           <Bullet>
-            <B>Supabase</B> (base de données et stockage de fichiers) — région
-            Union européenne (Francfort, Allemagne).
+            <B>Supabase</B> : base de données et stockage des fichiers, dans
+            l&apos;Union européenne (Francfort, Allemagne).
           </Bullet>
           <Bullet>
-            <B>Railway</B> — serveur applicatif pour le traitement des imports.
-          </Bullet>
-          <Bullet>
-            <B>Apple Push Notification Service</B> et <B>Firebase Cloud Messaging</B>{" "}
-            (Google) — uniquement pour l&apos;acheminement des notifications push.
+            <B>Railway</B> : serveur qui traite les imports.
           </Bullet>
         </Section>
 
         <Section title="4. Description du service">
           <P>
-            RecetteBox est une application mobile permettant à
-            l&apos;utilisateur d&apos;importer des recettes depuis les réseaux
-            sociaux (Instagram, TikTok). L&apos;Application utilise des
-            services d&apos;intelligence artificielle pour transcrire
-            l&apos;audio des vidéos, analyser les images, et reconstituer les
-            ingrédients et les étapes sous forme de recette structurée.
+            RecetteBox permet d&apos;importer des recettes depuis des
+            publications Instagram et TikTok. L&apos;Application utilise
+            l&apos;intelligence artificielle pour transcrire l&apos;audio des
+            vidéos, analyser les images et reconstituer les ingrédients et les
+            étapes sous forme de fiche recette.
           </P>
           <P>
-            L&apos;Application propose également une fonctionnalité de liste
-            de courses générée à partir des ingrédients d&apos;une recette,
-            avec ajustement des portions.
-          </P>
-        </Section>
-
-        <Section title="5. Acceptation et évolution des CGU">
-          <P>
-            L&apos;utilisation de l&apos;Application vaut acceptation pleine
-            et entière des présentes CGU. L&apos;Éditeur se réserve le droit
-            de modifier les CGU à tout moment. Les utilisateurs seront
-            informés de toute modification substantielle par notification
-            in-app ou par email. La poursuite de l&apos;utilisation après
-            modification vaut acceptation des nouvelles conditions.
+            L&apos;Application génère aussi une liste de courses à partir des
+            ingrédients d&apos;une recette, avec ajustement du nombre de
+            portions.
           </P>
         </Section>
 
-        <Section title="6. Création de compte">
+        <Section title="5. Évolution des CGU">
           <P>
-            La création d&apos;un compte est nécessaire pour utiliser
-            l&apos;Application. L&apos;utilisateur s&apos;engage à fournir des
-            informations exactes et à les tenir à jour. Il est seul
-            responsable de la confidentialité de ses identifiants.
-          </P>
-          <P>
-            L&apos;Application est réservée aux personnes âgées de 13 ans ou
-            plus. Les utilisateurs mineurs doivent obtenir l&apos;autorisation
-            de leur représentant légal avant toute utilisation.
-          </P>
-          <P>
-            L&apos;utilisateur peut supprimer son compte à tout moment depuis
-            les paramètres de l&apos;Application. La suppression entraîne
-            l&apos;effacement définitif des données associées dans les délais
-            précisés dans la Politique de confidentialité.
+            L&apos;Éditeur peut modifier les présentes CGU. Les utilisateurs
+            sont informés de toute modification importante dans
+            l&apos;Application ou par email. Continuer à utiliser
+            l&apos;Application après la modification vaut acceptation des
+            nouvelles conditions.
           </P>
         </Section>
 
-        <Section title="7. Abonnement et tarification">
+        <Section title="6. Compte utilisateur">
           <P>
-            L&apos;Application propose une version gratuite limitée à <B>3
-            imports de recettes par mois calendaire</B>, ainsi qu&apos;un
-            abonnement payant <B>RecetteBox Pro</B>.
+            Un compte est nécessaire pour utiliser l&apos;Application. Vous
+            vous engagez à fournir des informations exactes et à garder vos
+            identifiants confidentiels.
           </P>
           <P>
-            <B>Tarifs (susceptibles d&apos;évolution) :</B>
-          </P>
-          <Bullet>Abonnement mensuel : 6,99 € / mois.</Bullet>
-          <Bullet>Abonnement annuel : 49,99 € / an.</Bullet>
-          <P>
-            L&apos;abonnement est souscrit via votre compte App Store (iOS) ou
-            Google Play (Android). Le paiement est prélevé au moment de
-            l&apos;achat, puis à chaque échéance par renouvellement
-            automatique. L&apos;abonnement peut être résilié à tout moment
-            depuis les réglages de votre compte App Store ou Google Play, au
-            plus tard 24 heures avant la fin de la période en cours.
+            L&apos;Application est réservée aux personnes de 13 ans ou plus.
+            Les mineurs doivent avoir l&apos;accord de leur représentant légal.
           </P>
           <P>
-            Conformément à l&apos;article L. 221-28 du Code de la
-            consommation, le droit de rétractation ne s&apos;applique pas aux
-            contenus numériques dont l&apos;exécution a commencé avec votre
-            accord exprès avant la fin du délai de rétractation.
+            Vous pouvez supprimer votre compte à tout moment dans
+            l&apos;Application (onglet Profil → Supprimer mon compte). Vos
+            données sont alors effacées dans les délais indiqués dans la
+            Politique de confidentialité.
           </P>
         </Section>
 
-        <Section title="8. Contenu importé depuis des plateformes tierces">
+        <Section title="7. Offre gratuite, abonnements et paiement">
           <P>
-            L&apos;Application permet à l&apos;utilisateur d&apos;importer
-            dans son carnet personnel des recettes à partir d&apos;URLs de
-            publications publiques Instagram et TikTok.
-          </P>
-          <P>
-            <B>Engagement de l&apos;utilisateur :</B> en partageant une URL
-            avec l&apos;Application, l&apos;utilisateur déclare et garantit :
+            L&apos;Application propose une offre gratuite avec un nombre
+            limité d&apos;imports, ainsi qu&apos;une offre payante{" "}
+            <B>RecetteBox Premium</B> (abonnement à renouvellement automatique
+            ou achat unique, selon les formules proposées). Les formules, prix
+            et durées sont affichés dans l&apos;Application et sur l&apos;App
+            Store avant tout achat.
           </P>
           <Bullet>
-            qu&apos;il dispose des droits nécessaires pour utiliser ce contenu
-            dans le cadre de son usage personnel et privé ;
+            Le paiement est débité sur votre compte Apple au moment de la
+            confirmation de l&apos;achat.
           </Bullet>
           <Bullet>
-            qu&apos;il respecte les conditions d&apos;utilisation des
-            plateformes sources (Instagram, TikTok) ;
+            L&apos;abonnement se renouvelle automatiquement pour la même durée
+            et au même prix, sauf résiliation au moins 24 heures avant la fin
+            de la période en cours. Le renouvellement est débité dans les 24
+            heures précédant la fin de la période.
           </Bullet>
           <Bullet>
-            qu&apos;il n&apos;importera pas de contenu illicite, contrefaisant
-            ou portant atteinte aux droits de tiers.
+            Vous pouvez gérer ou résilier votre abonnement dans les réglages de
+            votre compte Apple (Réglages → votre nom → Abonnements).
+          </Bullet>
+          <Bullet>
+            Les remboursements sont traités par Apple, selon ses propres
+            conditions (reportaproblem.apple.com).
           </Bullet>
           <P>
-            RecetteBox agit comme un outil technique permettant un usage
-            personnel et privé du contenu importé (article L. 122-5 du Code
-            de la propriété intellectuelle). <B>L&apos;Éditeur n&apos;est ni
-            l&apos;auteur, ni le diffuseur, ni le responsable du contenu
-            importé.</B> Toute responsabilité liée à l&apos;importation,
-            au stockage ou à l&apos;utilisation d&apos;un contenu tiers
-            incombe exclusivement à l&apos;utilisateur.
+            En demandant l&apos;accès immédiat au contenu numérique Premium,
+            vous acceptez que son exécution commence tout de suite et
+            reconnaissez perdre votre droit de rétractation, dans les
+            conditions prévues par la réglementation applicable.
           </P>
+        </Section>
+
+        <Section title="8. Contenu importé depuis Instagram et TikTok">
           <P>
-            L&apos;Éditeur se réserve le droit de retirer tout contenu
-            signalé comme contrefaisant et de suspendre les comptes des
-            utilisateurs en infraction répétée.
+            L&apos;Application vous permet d&apos;enregistrer dans votre carnet
+            personnel des recettes issues de publications publiques Instagram
+            et TikTok. En partageant un lien avec l&apos;Application, vous vous
+            engagez :
+          </P>
+          <Bullet>
+            à utiliser ce contenu uniquement pour votre usage personnel et
+            privé ;
+          </Bullet>
+          <Bullet>
+            à respecter les conditions d&apos;utilisation des plateformes
+            d&apos;origine ;
+          </Bullet>
+          <Bullet>
+            à ne pas importer de contenu illicite ou portant atteinte aux
+            droits d&apos;autrui.
+          </Bullet>
+          <P>
+            RecetteBox est un outil qui vous aide à garder vos recettes pour
+            votre usage personnel. L&apos;Éditeur n&apos;est ni l&apos;auteur
+            ni le diffuseur du contenu importé, et la source (auteur et lien
+            d&apos;origine) est conservée sur chaque fiche. L&apos;Éditeur peut
+            retirer tout contenu signalé comme contrefaisant et suspendre les
+            comptes en infraction répétée.
           </P>
         </Section>
 
         <Section title="9. Propriété intellectuelle">
           <P>
-            <B>Application :</B> les marques, logos, interface, code source
-            et bases de données sont la propriété exclusive de
-            l&apos;Éditeur. Toute reproduction, représentation ou
-            exploitation non autorisée est interdite.
+            <B>Application :</B> la marque, le logo, l&apos;interface, le code
+            et les bases de données de RecetteBox appartiennent à
+            l&apos;Éditeur. Toute reproduction ou utilisation non autorisée est
+            interdite.
           </P>
           <P>
-            <B>Recettes importées :</B> l&apos;utilisateur conserve la
-            pleine propriété des recettes qu&apos;il importe ou rédige dans
-            son carnet personnel. L&apos;Éditeur ne revendique aucun droit
-            sur ces contenus. L&apos;utilisateur accorde à l&apos;Éditeur
-            une licence strictement limitée au stockage et à
-            l&apos;affichage de ces contenus dans son carnet personnel, aux
-            seules fins de fourniture du service.
+            <B>Vos recettes :</B> l&apos;Éditeur ne revendique aucun droit sur
+            les recettes de votre carnet. Vous lui accordez seulement le droit
+            de les stocker et de vous les afficher, pour faire fonctionner le
+            service.
           </P>
         </Section>
 
-        <Section title="10. Limitations de responsabilité">
+        <Section title="10. Limitation de responsabilité">
           <P>
-            L&apos;Application repose sur des modèles d&apos;intelligence
-            artificielle. Les recettes extraites le sont sur la base
-            d&apos;une analyse <B>« best effort »</B> et peuvent contenir des
-            erreurs, des oublis ou des imprécisions. L&apos;Éditeur ne
-            garantit ni l&apos;exactitude, ni la sécurité alimentaire, ni
-            l&apos;adéquation à un usage particulier des recettes générées.
+            Les recettes sont générées par intelligence artificielle et peuvent
+            contenir des erreurs, des oublis ou des imprécisions.
+            L&apos;Éditeur ne garantit pas leur exactitude.
           </P>
           <P>
-            <B>Allergies et régimes spécifiques :</B> il appartient à
-            l&apos;utilisateur de vérifier la liste des ingrédients avant
-            toute préparation, en particulier en cas d&apos;allergie,
-            d&apos;intolérance ou de régime médical. L&apos;Éditeur décline
-            toute responsabilité en cas de dommage lié à la consommation
-            d&apos;une recette extraite par l&apos;Application.
+            <B>Allergies et régimes :</B> vérifiez toujours la liste des
+            ingrédients avant de cuisiner, en particulier en cas
+            d&apos;allergie, d&apos;intolérance ou de régime médical. Les
+            alertes affichées par l&apos;Application sont indicatives et ne
+            remplacent pas votre propre vérification.
           </P>
           <P>
-            L&apos;Application peut être temporairement indisponible pour
-            des raisons de maintenance, de mise à jour, ou en cas
-            d&apos;incident affectant les services tiers utilisés (Supabase,
-            Railway, prestataires d&apos;IA, plateformes sources). Ces
-            interruptions ne sauraient engager la responsabilité de
-            l&apos;Éditeur.
+            L&apos;Application peut être temporairement indisponible
+            (maintenance, mise à jour, panne d&apos;un service tiers).
+            L&apos;Éditeur fait ses meilleurs efforts pour limiter ces
+            interruptions.
           </P>
         </Section>
 
         <Section title="11. Données personnelles">
           <P>
-            Le traitement des données à caractère personnel est décrit dans
-            la <B>Politique de confidentialité</B>, accessible depuis
-            l&apos;Application. L&apos;utilisateur dispose des droits prévus
-            par le Règlement général sur la protection des données (RGPD).
+            Le traitement de vos données est décrit dans la{" "}
+            <B>Politique de confidentialité</B>, accessible depuis
+            l&apos;Application.
           </P>
         </Section>
 
-        <Section title="12. Résiliation">
+        <Section title="12. Suspension et résiliation">
           <P>
-            L&apos;Éditeur peut suspendre ou résilier le compte d&apos;un
-            utilisateur en cas de manquement grave ou répété aux présentes
-            CGU, après notification, sauf cas où l&apos;urgence ou la
-            gravité justifie une mesure immédiate (notamment en cas de
-            contenu manifestement illicite).
+            L&apos;Éditeur peut suspendre ou fermer un compte en cas de
+            manquement grave ou répété aux présentes CGU, après avoir prévenu
+            l&apos;utilisateur, sauf urgence (notamment en cas de contenu
+            manifestement illicite).
           </P>
         </Section>
 
-        <Section title="13. Droit applicable et juridiction">
+        <Section title="13. Droit applicable et litiges">
           <P>
-            Les présentes CGU sont régies par le droit français. Tout litige
-            relatif à leur interprétation ou à leur exécution relève de la
-            compétence exclusive des tribunaux
-            de [ville à compléter], sous réserve des dispositions légales
-            impératives applicables aux consommateurs.
+            Les présentes CGU sont régies par le droit de l&apos;État du
+            Wyoming (États-Unis). Si vous êtes un consommateur résidant dans
+            l&apos;Union européenne, vous conservez la protection des règles
+            impératives de votre pays de résidence et pouvez saisir les
+            tribunaux de votre domicile.
           </P>
           <P>
-            Conformément aux articles L. 612-1 et suivants du Code de la
-            consommation, le consommateur peut recourir gratuitement à un
-            médiateur de la consommation en vue de la résolution amiable
-            d&apos;un litige : [médiateur à compléter] — [URL à compléter].
+            En cas de désaccord, contactez-nous d&apos;abord à{" "}
+            <B>contact@recettebox.app</B> : nous chercherons une solution à
+            l&apos;amiable.
           </P>
         </Section>
 
         <Section title="14. Contact">
           <P>
-            Pour toute question relative aux présentes CGU, vous pouvez
-            contacter l&apos;Éditeur à l&apos;adresse :{" "}
-            <B>support@recettebox.app</B>.
+            Pour toute question sur ces CGU : <B>contact@recettebox.app</B>.
           </P>
         </Section>
       </ScrollView>

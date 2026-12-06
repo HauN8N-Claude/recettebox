@@ -8,7 +8,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, ChevronRight } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
@@ -17,7 +16,7 @@ import { Colors, Radius } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 
-const FREE_QUOTA = 1;
+const FREE_QUOTA = 10;
 
 type QuotaRow = {
   plan: "free" | "premium_monthly" | "premium_annual" | null;
@@ -36,7 +35,6 @@ async function fetchQuota(userId: string): Promise<QuotaRow> {
 
 export function SubscriptionCard() {
   const { user } = useAuth();
-  const router = useRouter();
   const userId = user?.id;
 
   const { data, isLoading, isError } = useQuery({
@@ -52,13 +50,6 @@ export function SubscriptionCard() {
   const usedClamped = Math.min(used, FREE_QUOTA);
   const exhausted = used >= FREE_QUOTA;
   const progress = Math.min(usedClamped / FREE_QUOTA, 1);
-
-  const onTapPremium = () => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    }
-    router.push("/paywall");
-  };
 
   const onTapManageSubscription = () => {
     if (Platform.OS !== "web") {
@@ -125,15 +116,15 @@ export function SubscriptionCard() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.planLabel}>PLAN FREE</Text>
+      <Text style={styles.planLabel}>VERSION GRATUITE</Text>
 
       {exhausted ? (
         <>
           <Text style={styles.exhaustedTitle}>
-            🎉 Tu as terminé ton essai gratuit !
+            🎉 Tu as utilisé tes {FREE_QUOTA} imports offerts !
           </Text>
           <Text style={styles.exhaustedBody}>
-            Continue l&apos;aventure avec Premium.
+            De nouvelles formules arrivent très bientôt.
           </Text>
         </>
       ) : (
@@ -148,21 +139,6 @@ export function SubscriptionCard() {
           </View>
         </>
       )}
-
-      <Pressable
-        onPress={onTapPremium}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.cta,
-          {
-            opacity: pressed ? 0.92 : 1,
-            transform: [{ scale: pressed ? 0.99 : 1 }],
-          },
-        ]}
-      >
-        <Text style={styles.ctaLabel}>Passer à Premium</Text>
-        <Sparkles size={16} color={Colors.creme} strokeWidth={2.4} />
-      </Pressable>
     </View>
   );
 }
@@ -221,7 +197,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: Colors.rule,
     overflow: "hidden",
-    marginBottom: 18,
   },
   progressFill: {
     height: "100%",
@@ -240,22 +215,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.cacao,
     lineHeight: 20,
-    marginBottom: 18,
-  },
-  cta: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    height: 50,
-    borderRadius: Radius.cta,
-    backgroundColor: Colors.terracotta,
-  },
-  ctaLabel: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
-    color: Colors.creme,
-    letterSpacing: 0.2,
   },
   manageRow: {
     flexDirection: "row",

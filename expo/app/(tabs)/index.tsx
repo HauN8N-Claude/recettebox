@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowRight } from "lucide-react-native";
+import { ArrowRight, Link2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Colors, Radius, Spacing } from "@/constants/theme";
@@ -136,6 +136,20 @@ export default function HomeScreen() {
         </View>
       </Reveal>
       )}
+
+      <Reveal key={`l-${revealKey}`} delay={290}>
+        <View style={styles.pasteWrap}>
+          <PressableScale
+            onPress={() => router.push("/import")}
+            style={styles.pasteBtn}
+            scaleTo={0.97}
+            haptic
+          >
+            <Link2 size={16} color={Colors.terracotta} strokeWidth={2.2} />
+            <Text style={styles.pasteBtnText}>Coller un lien de recette</Text>
+          </PressableScale>
+        </View>
+      </Reveal>
 
       {/* SUGGESTION (masqué si pas de recettes en BD) */}
       {suggestedRecipe && (
@@ -347,6 +361,25 @@ const styles = StyleSheet.create({
 
   heroWrap: {
     paddingHorizontal: Spacing.screen,
+  },
+  pasteWrap: {
+    paddingHorizontal: Spacing.screen,
+    marginTop: 14,
+  },
+  pasteBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 13,
+    borderRadius: Radius.pill,
+    borderWidth: 1.5,
+    borderColor: Colors.terracotta,
+  },
+  pasteBtnText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    color: Colors.terracotta,
   },
   hero: {
     borderRadius: Radius.card,

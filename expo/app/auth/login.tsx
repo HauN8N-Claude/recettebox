@@ -84,13 +84,13 @@ export default function LoginScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
-    const url = `mailto:support@recettebox.app?subject=${encodeURIComponent(
+    const url = `mailto:contact@recettebox.app?subject=${encodeURIComponent(
       "Demande d'assistance — RecetteBox",
     )}`;
     Linking.openURL(url).catch(() => {
       Alert.alert(
         "Impossible d'ouvrir l'app Mail",
-        "Tu peux nous écrire à support@recettebox.app.",
+        "Tu peux nous écrire à contact@recettebox.app.",
       );
     });
   };

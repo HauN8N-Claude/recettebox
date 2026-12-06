@@ -36,7 +36,7 @@ import { AlertTriangle, X } from "lucide-react-native";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
 import { PressableScale } from "@/components/PressableScale";
-import { startImport } from "@/lib/api/imports";
+import { QUOTA_REACHED_MESSAGE, startImport } from "@/lib/api/imports";
 import { usePendingImportStore } from "@/stores/pendingImportStore";
 
 type ImportStatus =
@@ -136,8 +136,11 @@ export default function ImportProcessingScreen() {
       if (cancelled) return;
       if (result.ok) {
         router.replace(`/import/processing/${result.jobId}`);
-      } else if (result.code.startsWith("QUOTA")) {
-        router.replace("/paywall");
+      } else if (result.code === "QUOTA_FREE_REACHED") {
+        setLocalError({
+          title: "Imports offerts terminés",
+          body: QUOTA_REACHED_MESSAGE,
+        });
       } else {
         setLocalError({ title: "Import impossible", body: result.message });
       }

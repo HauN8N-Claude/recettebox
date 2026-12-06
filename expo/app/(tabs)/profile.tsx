@@ -39,7 +39,7 @@ import {
 
 const SAUGE_SOFT = "#E6ECDF";
 
-const SUPPORT_EMAIL = "support@recettebox.app";
+const SUPPORT_EMAIL = "contact@recettebox.app";
 const SUPPORT_SUBJECT = "Support RecetteBox";
 
 function getInitial(firstName?: string | null, email?: string | null): string {
@@ -106,7 +106,7 @@ export default function ProfileScreen() {
     }
     Alert.alert(
       "Supprimer mon compte",
-      "Es-tu sûr ? Toutes tes recettes, préférences et ton abonnement seront définitivement perdus. Cette action est irréversible.",
+      "Es-tu sûr ? Toutes tes recettes et tes préférences seront définitivement perdues. Cette action est irréversible.",
       [
         { text: "Annuler", style: "cancel" },
         {
