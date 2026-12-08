@@ -19,6 +19,7 @@ import * as Haptics from "expo-haptics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { Reveal } from "@/components/Reveal";
 import { supabase } from "@/lib/supabase";
+import useOnboardingStore from "@/stores/onboardingStore";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -77,6 +78,11 @@ export default function LoginScreen() {
   };
 
   const goToSignup = () => {
+    // Sans onboarding local, l'inscription passe par le parcours d'accueil.
+    if (!useOnboardingStore.getState().isOnboarded) {
+      router.replace("/onboarding");
+      return;
+    }
     router.push("/auth/signup");
   };
 

@@ -104,7 +104,9 @@ function RootGate() {
       return;
     }
 
-    if (!inOnboarding) {
+    // L'écran d'accueil de l'onboarding mène à /auth/login (« J'ai déjà un compte ») :
+    // on laisse donc l'accès à /auth même sans onboarding local.
+    if (!inOnboarding && !inAuth) {
       router.replace("/onboarding");
     }
   }, [ready, session, isOnboarded, segments, router]);
