@@ -5,6 +5,19 @@ import { Linking, Platform } from "react-native";
 
 import { supabase } from "@/lib/supabase";
 
+// Sans ce réglage, iOS n'affiche rien quand l'app est au premier plan :
+// la notification arrive mais est avalée en silence.
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
 export type NotificationStatus = "granted" | "denied" | "undetermined";
 
 /**
