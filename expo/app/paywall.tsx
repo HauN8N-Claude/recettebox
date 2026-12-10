@@ -49,17 +49,35 @@ type Plan = {
 };
 
 const PLANS: Plan[] = [
-  { id: "weekly", title: "Hebdomadaire", price: "3,49€", period: "/ semaine" },
-  { id: "monthly", title: "Mensuel", price: "5,99€", period: "/ mois" },
+  {
+    id: "weekly",
+    title: "Hebdomadaire",
+    price: "3,49€",
+    period: "/ semaine",
+    trial: "3 jours gratuits, puis",
+  },
+  {
+    id: "monthly",
+    title: "Mensuel",
+    price: "5,99€",
+    period: "/ mois",
+    trial: "3 jours gratuits, puis",
+  },
   {
     id: "annual",
     title: "Annuel",
     price: "49,99€",
     period: "/ an",
-    trial: "Soit 4,17€ / mois",
+    trial: "3 jours gratuits · soit 4,17€ / mois",
     badge: "Économise 30%",
   },
-  { id: "lifetime", title: "À vie", price: "119,99€", period: "paiement unique" },
+  {
+    id: "lifetime",
+    title: "À vie",
+    price: "79,90€",
+    period: "paiement unique",
+    trial: "Paiement unique, sans essai",
+  },
 ];
 
 const BENEFITS = [
@@ -193,7 +211,8 @@ export default function PaywallScreen() {
 
         <Reveal delay={220}>
           <Text style={styles.subtitle}>
-            Choisis ta formule. Tu changes d&apos;avis quand tu veux.
+            Essaie Premium 3 jours gratuitement. Tu changes d&apos;avis quand
+            tu veux.
           </Text>
         </Reveal>
 
@@ -264,8 +283,10 @@ export default function PaywallScreen() {
 
         <Reveal delay={780}>
           <Text style={styles.legal}>
-            Renouvellement automatique. Annulable à tout moment dans les
-            réglages de ton compte App Store.
+            Gratuit pendant 3 jours, puis renouvellement automatique au tarif
+            indiqué. Aucun prélèvement si tu annules avant la fin de
+            l&apos;essai. Annulable à tout moment dans les réglages de ton
+            compte App Store.
           </Text>
         </Reveal>
       </ScrollView>
@@ -286,7 +307,11 @@ export default function PaywallScreen() {
           {purchasing ? (
             <ActivityIndicator color={Colors.creme} />
           ) : (
-            <Text style={styles.ctaText}>Commencer Premium</Text>
+            <Text style={styles.ctaText}>
+              {selected === "lifetime"
+                ? "Débloquer à vie"
+                : "Commencer mes 3 jours gratuits"}
+            </Text>
           )}
         </PressableScale>
 

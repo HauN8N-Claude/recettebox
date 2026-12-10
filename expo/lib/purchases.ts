@@ -25,7 +25,7 @@ import type {
 } from "react-native-purchases";
 
 /** Id de l'entitlement configuré dans le dashboard RevenueCat. */
-export const ENTITLEMENT_ID = "premium";
+export const ENTITLEMENT_ID = "Premium";
 
 const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
 const ANDROID_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;

@@ -3,7 +3,7 @@
 // =============================================================================
 // S'appuie sur lib/purchases.ts (wrapper RevenueCat). Expose à l'écran paywall :
 //   - offering        : l'offre RevenueCat courante (null tant que non chargée)
-//   - isPremium       : l'entitlement "premium" est-il actif
+//   - isPremium       : l'entitlement "Premium" est-il actif
 //   - loading         : chargement initial de l'offre + customerInfo
 //   - supported       : l'achat est-il opérant (clé API + build natif)
 //   - purchase(plan)   : lance l'achat du package correspondant au PlanId
