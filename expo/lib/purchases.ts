@@ -24,6 +24,8 @@ import type {
   PurchasesPackage,
 } from "react-native-purchases";
 
+import { syncTrialReminders } from "@/lib/trialReminders";
+
 /** Id de l'entitlement configuré dans le dashboard RevenueCat. */
 export const ENTITLEMENT_ID = "Premium";
 
@@ -92,7 +94,8 @@ export async function identifyPurchasesUser(userId: string): Promise<void> {
   const P = load();
   if (!P || !configured) return;
   try {
-    await P.logIn(userId);
+    const { customerInfo } = await P.logIn(userId);
+    syncTrialReminders(customerInfo);
   } catch (e) {
     console.warn("[purchases] logIn a échoué", e);
   }
@@ -146,6 +149,7 @@ export async function purchasePackage(
   if (!P || !configured) return { premium: false, cancelled: false };
   try {
     const { customerInfo } = await P.purchasePackage(pkg);
+    syncTrialReminders(customerInfo);
     return { premium: isEntitlementActive(customerInfo), cancelled: false };
   } catch (e) {
     // react-native-purchases pose `userCancelled` sur l'erreur quand l'user
@@ -160,6 +164,7 @@ export async function restorePurchases(): Promise<boolean> {
   const P = load();
   if (!P || !configured) return false;
   const info = await P.restorePurchases();
+  syncTrialReminders(info);
   return isEntitlementActive(info);
 }
 
