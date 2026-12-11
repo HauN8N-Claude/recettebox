@@ -12,7 +12,7 @@ import { supabase } from "@/lib/supabase";
 const API_BASE = process.env.EXPO_PUBLIC_API_BASE_URL;
 
 export const QUOTA_REACHED_MESSAGE =
-  "Tu as utilisé tes 10 imports offerts. De nouvelles formules arrivent très bientôt !";
+  "Tu as utilisé tes 10 imports offerts. Passe en Premium pour continuer à importer.";
 
 export type StartImportResult =
   | { ok: true; jobId: string }

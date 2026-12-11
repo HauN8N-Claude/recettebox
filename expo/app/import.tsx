@@ -21,7 +21,7 @@ import { ArrowRight, Globe, Instagram, Link2, Music2, X } from "lucide-react-nat
 
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
-import { QUOTA_REACHED_MESSAGE, startImport } from "@/lib/api/imports";
+import { startImport } from "@/lib/api/imports";
 
 // Import par collage de lien — flux de SECOURS (le flux principal reste le
 // partage iOS). Sert aussi au testeur Apple pour importer sans partager
@@ -91,7 +91,7 @@ export default function ImportScreen() {
     }
     setSubmitting(false);
     if (result.code === "QUOTA_FREE_REACHED") {
-      Alert.alert("Imports offerts terminés", QUOTA_REACHED_MESSAGE);
+      close(() => router.push("/paywall"));
     } else {
       Alert.alert("Import impossible", result.message);
     }

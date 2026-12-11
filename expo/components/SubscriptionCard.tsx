@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { Sparkles, ChevronRight } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
@@ -19,7 +20,13 @@ import { useAuth } from "@/hooks/useAuth";
 const FREE_QUOTA = 10;
 
 type QuotaRow = {
-  plan: "free" | "premium_monthly" | "premium_annual" | null;
+  plan:
+    | "free"
+    | "premium_weekly"
+    | "premium_monthly"
+    | "premium_annual"
+    | "premium_lifetime"
+    | null;
   imports_lifetime: number | null;
 };
 
@@ -45,11 +52,19 @@ export function SubscriptionCard() {
   });
 
   const plan = data?.plan ?? "free";
-  const isPremium = plan === "premium_monthly" || plan === "premium_annual";
+  const isPremium = plan !== "free";
   const used = data?.imports_lifetime ?? 0;
   const usedClamped = Math.min(used, FREE_QUOTA);
   const exhausted = used >= FREE_QUOTA;
   const progress = Math.min(usedClamped / FREE_QUOTA, 1);
+
+  const router = useRouter();
+  const onTapUpgrade = () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    router.push("/paywall");
+  };
 
   const onTapManageSubscription = () => {
     if (Platform.OS !== "web") {
@@ -124,7 +139,7 @@ export function SubscriptionCard() {
             🎉 Tu as utilisé tes {FREE_QUOTA} imports offerts !
           </Text>
           <Text style={styles.exhaustedBody}>
-            De nouvelles formules arrivent très bientôt.
+            Passe en Premium pour continuer à importer sans limite.
           </Text>
         </>
       ) : (
@@ -139,6 +154,15 @@ export function SubscriptionCard() {
           </View>
         </>
       )}
+
+      <Pressable
+        onPress={onTapUpgrade}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.upgradeBtn, { opacity: pressed ? 0.85 : 1 }]}
+      >
+        <Sparkles size={16} color={Colors.creme} strokeWidth={2.4} />
+        <Text style={styles.upgradeLabel}>Passer en Premium</Text>
+      </Pressable>
     </View>
   );
 }
@@ -220,6 +244,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+  },
+  upgradeBtn: {
+    marginTop: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: Colors.terracotta,
+    borderRadius: Radius.cta,
+    paddingVertical: 12,
+  },
+  upgradeLabel: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
+    color: Colors.creme,
   },
   manageLabel: {
     fontFamily: "Inter_500Medium",
