@@ -4,11 +4,7 @@ import { AlertTriangle, RotateCcw } from "lucide-react-native";
 
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
-
-// TEMP diagnostic (nov. 2026) : affiche le détail technique de l'erreur même
-// hors mode dev, pour capturer la cause du crash au partage sur un build de
-// test. ⚠️ Repasser à `false` avant la soumission App Store.
-const SHOW_ERROR_DETAIL = true;
+import { captureError } from "@/lib/analytics";
 
 type Props = {
   children: React.ReactNode;
@@ -26,8 +22,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    // V1.0 : log uniquement console. PostHog (C2.2) sera ajouté en V1.0.1
-    // pour remonter ces crashes de façon centralisée.
+    captureError(error);
     if (__DEV__) {
       console.error("[ErrorBoundary]", error, info.componentStack);
     } else {
@@ -63,11 +58,11 @@ function ErrorFallback({
       </View>
       <Text style={styles.title}>Oups, quelque chose a planté.</Text>
       <Text style={styles.body}>
-        On note l&apos;incident. Tu peux réessayer&nbsp;— si le problème
+        Tu peux réessayer&nbsp;— si le problème
         persiste, ferme et rouvre l&apos;app.
       </Text>
 
-      {(SHOW_ERROR_DETAIL || __DEV__) && Platform.OS !== "web" ? (
+      {__DEV__ && Platform.OS !== "web" ? (
         <View style={styles.devBox}>
           <Text style={styles.devLabel}>Détail technique (diagnostic)</Text>
           <Text style={styles.devText} numberOfLines={12}>

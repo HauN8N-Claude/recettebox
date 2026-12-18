@@ -12,7 +12,7 @@ import { ArrowLeft } from "lucide-react-native";
 import { Colors, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 
-const LAST_UPDATED = "2 décembre 2026";
+const LAST_UPDATED = "19 décembre 2026";
 
 export default function PrivacyScreen() {
   const insets = useSafeAreaInsets();
@@ -117,10 +117,24 @@ export default function PrivacyScreen() {
             coordonnées bancaires.
           </P>
 
+          <Text style={styles.h3}>
+            Données d&apos;usage et rapports d&apos;erreur (avec votre accord)
+          </Text>
           <P>
-            L&apos;Application ne contient aucun outil de mesure
-            d&apos;audience ni aucun traceur publicitaire. Vos données ne sont
-            jamais vendues.
+            Étapes de départ affichées et actions clés (compte créé, import
+            lancé, réussi ou échoué, liste de courses partagée, offre Premium
+            affichée ou achetée), erreurs techniques, modèle d&apos;appareil,
+            version du système et de l&apos;Application, identifiant aléatoire
+            non relié à votre compte : comprendre l&apos;usage de
+            l&apos;Application et corriger les bugs. Votre nom, votre email,
+            vos allergies, vos réponses au questionnaire, vos recettes et les
+            liens importés n&apos;en font pas partie. Rien n&apos;est envoyé
+            sans votre accord.
+          </P>
+
+          <P>
+            L&apos;Application ne contient aucun traceur publicitaire. Vos
+            données ne sont jamais vendues.
           </P>
         </Section>
 
@@ -130,9 +144,10 @@ export default function PrivacyScreen() {
             liste de courses, abonnement.
           </Bullet>
           <Bullet>
-            <B>Consentement</B> (art. 6.1.a et 9.2.a RGPD) : notifications, et
-            régimes ou allergies que vous choisissez d&apos;indiquer. Vous
-            pouvez retirer votre consentement à tout moment.
+            <B>Consentement</B> (art. 6.1.a et 9.2.a RGPD) : notifications,
+            données d&apos;usage et rapports d&apos;erreur, et régimes ou
+            allergies que vous choisissez d&apos;indiquer. Vous pouvez retirer
+            votre consentement à tout moment.
           </Bullet>
           <Bullet>
             <B>Intérêt légitime</B> (art. 6.1.f RGPD) : sécurité de
@@ -175,6 +190,11 @@ export default function PrivacyScreen() {
           <Bullet>
             <B>RevenueCat</B> (États-Unis) : gestion des abonnements.
           </Bullet>
+          <Bullet>
+            <B>PostHog</B> : statistiques d&apos;usage et rapports
+            d&apos;erreur, hébergés dans l&apos;Union européenne, uniquement
+            avec votre accord.
+          </Bullet>
         </Section>
 
         <Section title="6. Transferts hors de l'Union européenne">
@@ -199,6 +219,10 @@ export default function PrivacyScreen() {
           </Bullet>
           <Bullet>
             <B>Journaux techniques :</B> 12 mois maximum.
+          </Bullet>
+          <Bullet>
+            <B>Données d&apos;usage et rapports d&apos;erreur :</B> 12 mois
+            maximum.
           </Bullet>
           <Bullet>
             <B>Données comptables liées aux abonnements :</B> durée imposée par
@@ -238,7 +262,8 @@ export default function PrivacyScreen() {
             <B>Portabilité</B> : recevoir vos données dans un format lisible.
           </Bullet>
           <Bullet>
-            <B>Retrait du consentement</B> à tout moment.
+            <B>Retrait du consentement</B> à tout moment. Pour les données
+            d&apos;usage : onglet Profil → Données d&apos;usage.
           </Bullet>
           <Bullet>
             <B>Directives</B> sur le sort de vos données après votre décès.
@@ -253,10 +278,11 @@ export default function PrivacyScreen() {
 
         <Section title="10. Cookies et traceurs">
           <P>
-            L&apos;Application n&apos;utilise ni cookies publicitaires ni
-            outils de mesure d&apos;audience. Seules les données nécessaires à
-            son fonctionnement sont enregistrées sur votre appareil
-            (préférences, session de connexion).
+            L&apos;Application n&apos;utilise aucun cookie publicitaire. Les
+            données nécessaires à son fonctionnement sont enregistrées sur
+            votre appareil (préférences, session de connexion). L&apos;outil de
+            mesure d&apos;usage, PostHog, n&apos;est activé que si vous
+            l&apos;acceptez.
           </P>
         </Section>
 

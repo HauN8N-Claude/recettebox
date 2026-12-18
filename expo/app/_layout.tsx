@@ -30,6 +30,7 @@ import { Platform, View } from "react-native";
 import { Colors } from "@/constants/theme";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ShareIntentHandler } from "@/components/ShareIntentHandler";
+import { initAnalytics } from "@/lib/analytics";
 import { configurePurchases } from "@/lib/purchases";
 
 SplashScreen.preventAutoHideAsync();
@@ -97,9 +98,13 @@ function RootGate() {
       return;
     }
 
+    // CGU et confidentialité restent lisibles sans compte.
+    if (first === "legal") return;
+
     if (isOnboarded) {
       if (!inAuth) {
-        router.replace("/auth/login");
+        // Fin de l'onboarding → inscription ; retour dans l'app sans session → connexion.
+        router.replace(inOnboarding ? "/auth/signup" : "/auth/login");
       }
       return;
     }
@@ -212,6 +217,7 @@ export default function RootLayout() {
     // Configure RevenueCat AVANT initAuth : ainsi, si une session existe déjà
     // au boot, authStore pourra identifier l'utilisateur (Purchases.logIn).
     // Idempotent + no-op sur web / Expo Go / sans clé API.
+    initAnalytics();
     configurePurchases();
     initAuth();
   }, [initAuth]);

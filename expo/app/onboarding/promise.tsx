@@ -36,7 +36,7 @@ export default function PromiseScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
-    router.push("/onboarding/paywall-compare");
+    router.push("/onboarding/result");
   };
 
   return (

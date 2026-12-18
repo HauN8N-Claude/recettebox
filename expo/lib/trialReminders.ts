@@ -71,7 +71,7 @@ export async function syncTrialReminders(info: CustomerInfo): Promise<void> {
       ID_START,
       startAt,
       "Ton essai Premium est lancé 🎉",
-      "3 jours pour importer sans limite. Profite !",
+      "3 jours pour importer tes recettes préférées. Profite !",
     );
     await scheduleAt(
       ID_END,

@@ -33,6 +33,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AlertTriangle, X } from "lucide-react-native";
 
+import { track } from "@/lib/analytics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
 import { PressableScale } from "@/components/PressableScale";
@@ -147,6 +148,13 @@ export default function ImportProcessingScreen() {
       cancelled = true;
     };
   }, [isPending, router]);
+
+  const importStatus = importRow?.status;
+  useEffect(() => {
+    if (isPreview || isPending) return;
+    if (importStatus === "done") track("import_succeeded");
+    if (importStatus === "failed") track("import_failed", { reason: "PROCESSING" });
+  }, [isPreview, isPending, importStatus]);
 
   // --- jobId réel : fetch initial + subscription Realtime ---
   useEffect(() => {

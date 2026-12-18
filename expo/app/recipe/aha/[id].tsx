@@ -39,6 +39,7 @@ import {
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
+import { track } from "@/lib/analytics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { useRecipe } from "@/lib/api/recipes";
 import { PREVIEW_RECIPE } from "@/lib/devPreviewRecipe";
@@ -112,14 +113,17 @@ export default function AhaScreen() {
     if (!recipe) return;
     haptic(Haptics.ImpactFeedbackStyle.Medium);
     try {
-      await Share.share({
+      const result = await Share.share({
         message: buildShareText(recipe, servings, grouped),
         title: `Liste de courses · ${recipe.title}`,
       });
+      if (result.action !== Share.dismissedAction && !isPreview) {
+        track("shopping_list_shared");
+      }
     } catch {
       // Annulation utilisateur ou erreur silencieuse — on n'affiche rien.
     }
-  }, [recipe, servings, grouped, haptic]);
+  }, [recipe, servings, grouped, haptic, isPreview]);
 
   const goToFiche = useCallback(() => {
     if (!recipe) return;

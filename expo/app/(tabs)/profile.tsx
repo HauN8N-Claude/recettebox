@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -13,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  BarChart3,
   Bell,
   BellOff,
   ChevronRight,
@@ -175,6 +177,13 @@ export default function ProfileScreen() {
     router.push("/legal/terms");
   };
 
+  const onOpenUsageData = () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    router.push("/legal/analytics-consent");
+  };
+
   const onOpenPrivacy = () => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -328,6 +337,22 @@ export default function ProfileScreen() {
                 <Text style={styles.rowLabel}>Politique de confidentialité</Text>
                 <ChevronRight size={18} color={Colors.cacao} strokeWidth={2} />
               </Pressable>
+              <View style={styles.rowDivider} />
+              <Pressable
+                onPress={onOpenUsageData}
+                accessibilityRole="button"
+                accessibilityLabel="Gérer les données d'usage"
+                style={({ pressed }) => [
+                  styles.row,
+                  { opacity: pressed ? 0.6 : 1 },
+                ]}
+              >
+                <View style={styles.rowIcon}>
+                  <BarChart3 size={18} color={Colors.cacao} strokeWidth={2} />
+                </View>
+                <Text style={styles.rowLabel}>Données d&apos;usage</Text>
+                <ChevronRight size={18} color={Colors.cacao} strokeWidth={2} />
+              </Pressable>
             </View>
           </View>
         </Reveal>
@@ -375,7 +400,7 @@ export default function ProfileScreen() {
         </Reveal>
 
         <Reveal delay={420}>
-          <Text style={styles.version}>Version 1.0.0</Text>
+          <Text style={styles.version}>Version {Constants.expoConfig?.version}</Text>
         </Reveal>
 
         {__DEV__ ? (

@@ -72,8 +72,7 @@ export default function Q11bProfileScreen() {
               <Users size={22} color={SAUGE_DEEP} strokeWidth={2.2} />
             </View>
             <Text style={styles.belongText}>
-              Tu n&apos;es pas seule.{"\n"}
-              <Text style={styles.belongBig}>76%</Text> des utilisateurs traversent exactement la même chose.
+              Beaucoup de gens vivent la même chose.
             </Text>
           </View>
         </Reveal>
@@ -153,10 +152,5 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 24,
     color: Colors.encre,
-  },
-  belongBig: {
-    fontFamily: "Fraunces_600SemiBold",
-    fontSize: 24,
-    color: SAUGE_DEEP,
   },
 });

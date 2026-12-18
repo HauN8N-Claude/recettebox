@@ -22,6 +22,7 @@ import {
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
+import { track } from "@/lib/analytics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { Reveal } from "@/components/Reveal";
 import { PressableScale } from "@/components/PressableScale";
@@ -227,10 +228,13 @@ export default function ShoppingListScreen() {
     if (!recipe) return;
     handleHaptic(Haptics.ImpactFeedbackStyle.Light);
     try {
-      await Share.share({
+      const result = await Share.share({
         message: buildShoppingListText(),
         title: `Liste de courses — ${recipe.title}`,
       });
+      if (result.action !== Share.dismissedAction) {
+        track("shopping_list_shared");
+      }
     } catch {
       // share annulé ou indisponible, on ignore silencieusement
     }

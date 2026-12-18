@@ -2,8 +2,7 @@
  * Paywall in-app — déclenché depuis le profil ou quand un user free atteint
  * son quota de 1 import offert à vie (cf. Edge Function imports/ code QUOTA_FREE_REACHED).
  *
- * UI clonée de app/onboarding/paywall-compare.tsx pour la cohérence visuelle.
- * Différences avec la version onboarding :
+ * Comportement :
  *   - bouton de fermeture (X) en haut à droite
  *   - CTA "Commencer Premium" déclenche l'achat in-app réel (RevenueCat /
  *     StoreKit, cf. hooks/usePurchases + lib/purchases)
@@ -14,12 +13,9 @@
  * (supported=false) : le CTA affiche une alerte "indisponible", les prix
  * dessinés restent affichés. Les prix réels (localisés App Store) remplacent
  * automatiquement les prix dessinés dès que l'offre RevenueCat est chargée.
- *
- * TODO : extraire le contenu commun avec paywall-compare en un composant
- * <PaywallContent /> partagé.
  */
 import { Stack, useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -38,6 +34,7 @@ import { Colors, Radius, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 import { Reveal } from "@/components/Reveal";
 import { usePurchases, type PlanId } from "@/hooks/usePurchases";
+import { track } from "@/lib/analytics";
 
 type Plan = {
   id: PlanId;
@@ -81,7 +78,7 @@ const PLANS: Plan[] = [
 ];
 
 const BENEFITS = [
-  "Imports illimités depuis TikTok & Instagram",
+  "Beaucoup plus d'imports depuis TikTok & Instagram",
   "Liste de courses générée automatiquement",
   "Toutes tes recettes synchronisées",
 ];
@@ -114,6 +111,10 @@ export default function PaywallScreen() {
     }
   };
 
+  useEffect(() => {
+    track("paywall_viewed");
+  }, []);
+
   const onContinue = async () => {
     if (purchasing || restoring) return;
     haptic(Haptics.ImpactFeedbackStyle.Medium);
@@ -128,13 +129,15 @@ export default function PaywallScreen() {
     }
 
     setPurchasing(true);
+    track("purchase_started", { plan: selected });
     try {
       const res = await purchase(selected);
       if (res.ok) {
+        track("purchase_succeeded", { plan: selected });
         haptic(Haptics.ImpactFeedbackStyle.Heavy);
         Alert.alert(
           "Bienvenue en Premium 🎉",
-          "Tes imports sont désormais illimités. Bon appétit !",
+          "Ton Premium est activé. Bon appétit !",
           [{ text: "Super", onPress: close }],
         );
       } else if (res.cancelled) {
@@ -206,7 +209,7 @@ export default function PaywallScreen() {
         </Reveal>
 
         <Reveal delay={140}>
-          <Text style={styles.title}>Une bibliothèque sans limites.</Text>
+          <Text style={styles.title}>Toutes tes recettes, enfin réunies.</Text>
         </Reveal>
 
         <Reveal delay={220}>

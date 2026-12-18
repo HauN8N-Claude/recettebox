@@ -112,7 +112,7 @@ export function SubscriptionCard() {
           <Sparkles size={16} color={Colors.miel} strokeWidth={2.4} />
         </View>
         <Text style={styles.premiumTagline}>
-          Importe tes recettes sans limite.
+          Tu profites de beaucoup plus d&apos;imports.
         </Text>
         <Pressable
           onPress={onTapManageSubscription}
@@ -139,7 +139,7 @@ export function SubscriptionCard() {
             🎉 Tu as utilisé tes {FREE_QUOTA} imports offerts !
           </Text>
           <Text style={styles.exhaustedBody}>
-            Passe en Premium pour continuer à importer sans limite.
+            Passe en Premium pour continuer à importer tes recettes.
           </Text>
         </>
       ) : (

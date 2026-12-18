@@ -14,6 +14,7 @@ import { useQueries } from "@tanstack/react-query";
 import { Check, ShoppingBasket, Trash2, Share2, X } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
+import { track } from "@/lib/analytics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { Reveal } from "@/components/Reveal";
 import { fetchRecipeById } from "@/lib/api/recipes";
@@ -168,7 +169,10 @@ export default function ShoppingScreen() {
     });
     const text = `Ma liste de courses — RecetteBox${sections.join("\n")}`;
     try {
-      await Share.share({ message: text, title: "Ma liste de courses" });
+      const result = await Share.share({ message: text, title: "Ma liste de courses" });
+      if (result.action !== Share.dismissedAction) {
+        track("shopping_list_shared");
+      }
     } catch {
       // annulé / indisponible
     }

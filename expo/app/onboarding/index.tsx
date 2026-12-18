@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { ChefHat, Soup, Salad, Utensils, CookingPot } from "lucide-react-native";
 
+import { track } from "@/lib/analytics";
+import { useAnalyticsConsentStore } from "@/stores/analyticsConsentStore";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { Reveal } from "@/components/Reveal";
 
@@ -163,6 +165,11 @@ export default function WelcomeScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
+    if (useAnalyticsConsentStore.getState().consent === null) {
+      router.push("/onboarding/analytics-consent");
+      return;
+    }
+    track("onboarding_started");
     router.push("/onboarding/q4");
   };
 

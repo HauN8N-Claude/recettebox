@@ -180,7 +180,7 @@ export default function Q0QualificationScreen() {
     if (Platform.OS !== "web") {
       Haptics.selectionAsync().catch(() => {});
     }
-    router.push("/onboarding/paywall-compare");
+    router.push("/onboarding/result");
   };
 
   return (

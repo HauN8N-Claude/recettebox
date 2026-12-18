@@ -12,7 +12,7 @@ import { ArrowLeft } from "lucide-react-native";
 import { Colors, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 
-const LAST_UPDATED = "2 décembre 2026";
+const LAST_UPDATED = "17 décembre 2026";
 
 export default function TermsScreen() {
   const insets = useSafeAreaInsets();
@@ -138,6 +138,11 @@ export default function TermsScreen() {
             ou achat unique, selon les formules proposées). Les formules, prix
             et durées sont affichés dans l&apos;Application et sur l&apos;App
             Store avant tout achat.
+          </P>
+          <P>
+            RecetteBox Premium permet jusqu&apos;à 60 imports par période de
+            30 jours glissants. Au-delà de 30 imports sur cette période, un
+            délai de 30 minutes s&apos;applique entre deux imports.
           </P>
           <Bullet>
             Le paiement est débité sur votre compte Apple au moment de la

@@ -7,6 +7,7 @@
  * contient le `jobId` → l'app ouvre ensuite l'écran d'attente
  * `/import/processing/[jobId]` qui suit la progression en temps réel.
  */
+import { track } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase";
 
 const API_BASE = process.env.EXPO_PUBLIC_API_BASE_URL;
@@ -19,6 +20,13 @@ export type StartImportResult =
   | { ok: false; code: string; message: string };
 
 export async function startImport(url: string): Promise<StartImportResult> {
+  track("import_started");
+  const result = await requestImport(url);
+  if (!result.ok) track("import_failed", { reason: result.code });
+  return result;
+}
+
+async function requestImport(url: string): Promise<StartImportResult> {
   if (!API_BASE) {
     return {
       ok: false,

@@ -25,7 +25,7 @@ const PARCOURS_TO_TRACK: Record<DemoParcours, DemoTrack> = {
   manuscript: "C",
 };
 
-const PAYWALL_ROUTE = "/onboarding/paywall-compare";
+const RESULT_ROUTE = "/onboarding/result";
 
 /**
  * Determines the next demo parcours route to navigate to, based on the
@@ -58,7 +58,7 @@ export function navigateNextDemo(
     router.push(nextRoute as never);
     return;
   }
-  router.push(PAYWALL_ROUTE as never);
+  router.push(RESULT_ROUTE as never);
 }
 
 export { FIRST_ROUTE, ORDER };

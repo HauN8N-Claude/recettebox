@@ -17,6 +17,7 @@ import * as Haptics from "expo-haptics";
 
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { Reveal } from "@/components/Reveal";
+import { track } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase";
 import { syncOnboardingProfile } from "@/lib/api/profile";
 import useOnboardingStore from "@/stores/onboardingStore";
@@ -86,6 +87,8 @@ export default function SignupScreen() {
       }
       return;
     }
+
+    track("account_created");
 
     if (data.session) {
       // Sync onboarding -> profil Supabase en arriere-plan (fire-and-forget).

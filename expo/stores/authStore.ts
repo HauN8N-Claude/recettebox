@@ -12,6 +12,7 @@ import {
   resyncIfNeeded,
 } from "@/lib/api/profile";
 import { BYPASS_AUTH, BYPASS_USER } from "@/constants/devFlags";
+import { resetAnalytics } from "@/lib/analytics";
 
 /**
  * Construit une fausse session + user pour le mode BYPASS_AUTH.
@@ -121,6 +122,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // achats du prochain compte connecté sur ce device.
       if (event === "SIGNED_OUT") {
         logOutPurchases().catch(() => {});
+        resetAnalytics();
       }
     });
   },
