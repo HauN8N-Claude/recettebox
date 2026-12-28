@@ -27,7 +27,7 @@ import {
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
-import { Colors, Radius, Spacing } from "@/constants/theme";
+import { Colors, Fonts, Radius, Spacing } from "@/constants/theme";
 import { useRecipe } from "@/lib/api/recipes";
 import { PREVIEW_RECIPE } from "@/lib/devPreviewRecipe";
 import { groupIngredients } from "@/lib/recipeFormat";
@@ -41,6 +41,7 @@ import { useSeenRecipesStore } from "@/stores/seenRecipesStore";
 import { useServingsStore } from "@/stores/servingsStore";
 
 const HERO_HEIGHT = 360;
+const GROUP_COLORS = [Colors.saugePale, Colors.mielPale, Colors.rosePale];
 
 // Hors MVP (29/10/2026) : l'alerte régime/allergies est masquée sur la fiche.
 // Le calcul reste en place (code conservé) mais n'est plus affiché.
@@ -242,10 +243,6 @@ export default function RecipeDetailScreen() {
           colors={["rgba(42,37,32,0.35)", "rgba(42,37,32,0)"]}
           style={styles.heroFadeTop}
         />
-        <LinearGradient
-          colors={["rgba(250,246,240,0)", Colors.creme]}
-          style={styles.heroFadeBottom}
-        />
       </Animated.View>
 
       {/* Floating controls */}
@@ -253,6 +250,10 @@ export default function RecipeDetailScreen() {
         style={[styles.topBar, { paddingTop: insets.top + 8 }]}
         pointerEvents="box-none"
       >
+        <Animated.View
+          style={[styles.topBarBackdrop, { opacity: titleOpacity }]}
+          pointerEvents="none"
+        />
         <PressableScale
           onPress={() => router.back()}
           style={styles.iconButton}
@@ -303,19 +304,19 @@ export default function RecipeDetailScreen() {
                   accessibilityRole="link"
                   accessibilityLabel="Voir le post d'origine"
                 >
-                  <SourceIcon source={recipe.source} size={13} />
+                  <SourceIcon source={recipe.source} size={13} color={Colors.encre} />
                   <Text style={[styles.sourceText, styles.sourceTextLink]}>
                     {recipe.sourceAuthor ?? "Voir le post"}
                   </Text>
                   <ExternalLink
                     size={12}
-                    color={Colors.terracotta}
+                    color={Colors.encre}
                     strokeWidth={2}
                   />
                 </Pressable>
               ) : (
                 <View style={styles.sourceLink}>
-                  <SourceIcon source={recipe.source} size={13} />
+                  <SourceIcon source={recipe.source} size={13} color={Colors.encre} />
                   <Text style={styles.sourceText}>
                     {recipe.sourceAuthor ?? "Carnet perso"}
                   </Text>
@@ -332,34 +333,30 @@ export default function RecipeDetailScreen() {
                 </View>
               ))}
             </View>
+            {/* Meta strip */}
+            <View style={styles.metaStrip}>
+              <MetaItem
+                icon={<Clock size={16} color={Colors.cacao} strokeWidth={1.8} />}
+                label="Total"
+                value={`${totalMinutes} min`}
+              />
+              <MetaItem
+                icon={
+                  <ChefHat size={16} color={Colors.cacao} strokeWidth={1.8} />
+                }
+                label="Prépa"
+                value={`${recipe.prepTimeMinutes} min`}
+              />
+              <MetaItem
+                icon={<Users size={16} color={Colors.cacao} strokeWidth={1.8} />}
+                label="Pour"
+                value={`${servings} pers.`}
+              />
+            </View>
           </View>
         </Reveal>
 
-        {/* Meta strip */}
-        <Reveal delay={240}>
-          <View style={styles.metaStrip}>
-            <MetaItem
-              icon={<Clock size={16} color={Colors.cacao} strokeWidth={1.8} />}
-              label="Total"
-              value={`${totalMinutes} min`}
-            />
-            <View style={styles.metaDivider} />
-            <MetaItem
-              icon={
-                <ChefHat size={16} color={Colors.cacao} strokeWidth={1.8} />
-              }
-              label="Prépa"
-              value={`${recipe.prepTimeMinutes} min`}
-            />
-            <View style={styles.metaDivider} />
-            <MetaItem
-              icon={<Users size={16} color={Colors.cacao} strokeWidth={1.8} />}
-              label="Pour"
-              value={`${servings} pers.`}
-            />
-          </View>
-        </Reveal>
-
+        <View style={styles.sheet}>
         {/* Servings selector */}
         <Reveal delay={340}>
           <View style={styles.section}>
@@ -433,7 +430,9 @@ export default function RecipeDetailScreen() {
         <Reveal delay={460}>
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionLabel}>Ingrédients</Text>
+              <Text style={[styles.sectionLabel, styles.sectionLabelInRow]}>
+                Ingrédients
+              </Text>
               <Pressable
                 onPress={() => {
                   handleHaptic(Haptics.ImpactFeedbackStyle.Light);
@@ -444,13 +443,22 @@ export default function RecipeDetailScreen() {
                 accessibilityRole="link"
                 accessibilityLabel="Voir la liste de courses"
               >
-                <ShoppingCart size={14} color={Colors.terracotta} strokeWidth={2} />
+                <ShoppingCart size={14} color={Colors.terracottaFonce} strokeWidth={2} />
                 <Text style={styles.shoppingListLinkText}>Liste de courses</Text>
               </Pressable>
             </View>
-            <View style={{ gap: 22 }}>
-              {grouped.map((group) => (
-                <View key={group.cat}>
+            <View style={{ gap: 14 }}>
+              {grouped.map((group, groupIdx) => (
+                <View
+                  key={group.cat}
+                  style={[
+                    styles.groupBlock,
+                    {
+                      backgroundColor:
+                        GROUP_COLORS[groupIdx % GROUP_COLORS.length],
+                    },
+                  ]}
+                >
                   <Text style={styles.groupTitle}>{group.cat}</Text>
                   <View style={styles.groupList}>
                     {group.items.map((ing) => {
@@ -535,6 +543,7 @@ export default function RecipeDetailScreen() {
             </Text>
           </View>
         </Reveal>
+        </View>
       </Animated.ScrollView>
 
       {/* Sticky CTA */}
@@ -543,13 +552,7 @@ export default function RecipeDetailScreen() {
           styles.ctaWrap,
           { paddingBottom: insets.bottom > 0 ? insets.bottom : 18 },
         ]}
-        pointerEvents="box-none"
       >
-        <LinearGradient
-          colors={["rgba(250,246,240,0)", Colors.creme]}
-          style={styles.ctaFade}
-          pointerEvents="none"
-        />
         <PressableScale
           onPress={() => {
             handleHaptic(Haptics.ImpactFeedbackStyle.Medium);
@@ -615,13 +618,6 @@ const styles = StyleSheet.create({
     top: 0,
     height: 120,
   },
-  heroFadeBottom: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 120,
-  },
   topBar: {
     position: "absolute",
     top: 0,
@@ -634,15 +630,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     zIndex: 10,
   },
-  iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  topBarBackdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: Colors.creme,
+  },
+  iconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.blanc,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: Colors.rule,
   },
   collapsedTitleWrap: {
     flex: 1,
@@ -650,14 +652,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   collapsedTitle: {
-    fontFamily: "Fraunces_500Medium",
+    fontFamily: "Fraunces_700Bold",
     fontSize: 16,
     color: Colors.encre,
   },
 
   titleBlock: {
     paddingHorizontal: Spacing.screen,
-    marginTop: 8,
+    paddingTop: 26,
+    paddingBottom: 24 + Radius.hero,
+    backgroundColor: Colors.miel,
+    borderTopLeftRadius: Radius.hero,
+    borderTopRightRadius: Radius.hero,
+  },
+  sheet: {
+    marginTop: -Radius.hero,
+    backgroundColor: Colors.creme,
+    borderTopLeftRadius: Radius.hero,
+    borderTopRightRadius: Radius.hero,
   },
   sourceRow: {
     flexDirection: "row",
@@ -671,28 +683,24 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sourceText: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 12,
-    color: Colors.cacao,
-    letterSpacing: 0.2,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 13,
+    color: Colors.encre,
   },
   sourceTextLink: {
-    color: Colors.terracotta,
-    fontFamily: "Inter_600SemiBold",
+    textDecorationLine: "underline",
   },
   sourceDot: {
     width: 3,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: Colors.cacao,
-    opacity: 0.6,
+    backgroundColor: Colors.encre,
     marginHorizontal: 2,
   },
   title: {
-    fontFamily: "Fraunces_400Regular_Italic",
+    ...Fonts.hero,
     fontSize: 32,
-    color: Colors.encre,
-    lineHeight: 38,
+    lineHeight: 36,
   },
   tagRow: {
     flexDirection: "row",
@@ -704,32 +712,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.pill,
-    backgroundColor: "rgba(138,154,123,0.18)",
+    backgroundColor: Colors.mielPale,
   },
   tagText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    color: Colors.sauge,
-    letterSpacing: 0.3,
+    fontSize: 12,
+    color: Colors.encre,
   },
 
   metaStrip: {
-    marginTop: 26,
-    marginHorizontal: Spacing.screen,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    backgroundColor: Colors.cremeDeep,
-    borderRadius: Radius.card,
+    marginTop: 18,
     flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: Colors.rule,
+    gap: 8,
   },
   metaItem: {
     flex: 1,
     minWidth: 0,
-    alignItems: "flex-start",
-    gap: 6,
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: Radius.tile,
+    backgroundColor: Colors.blanc,
   },
   metaIconRow: {
     flexDirection: "row",
@@ -740,21 +744,13 @@ const styles = StyleSheet.create({
   metaLabel: {
     flexShrink: 1,
     fontFamily: "Inter_500Medium",
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.cacao,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
   },
   metaValue: {
-    fontFamily: "Fraunces_500Medium",
+    fontFamily: "Fraunces_700Bold",
     fontSize: 17,
     color: Colors.encre,
-  },
-  metaDivider: {
-    width: 1,
-    height: 28,
-    backgroundColor: Colors.rule,
-    marginHorizontal: 8,
   },
 
   dietWarning: {
@@ -791,12 +787,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.section,
   },
   sectionLabel: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    color: Colors.sauge,
+    ...Fonts.heading,
     marginBottom: 16,
+  },
+  sectionLabelInRow: {
+    flexShrink: 1,
   },
   sectionHeaderRow: {
     flexDirection: "row",
@@ -814,59 +809,65 @@ const styles = StyleSheet.create({
   shoppingListLinkText: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 13,
-    color: Colors.terracotta,
+    color: Colors.terracottaFonce,
   },
 
   servingsRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 6,
+    padding: 8,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.rosePale,
   },
   servingsButton: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.cremeDeep,
+    backgroundColor: Colors.blanc,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: Colors.rule,
   },
   servingsButtonDisabled: {
     opacity: 0.4,
   },
   servingsValueWrap: {
-    alignItems: "center",
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "center",
+    gap: 6,
     minWidth: 120,
   },
   servingsValue: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 40,
+    fontFamily: "Fraunces_900Black",
+    fontSize: 28,
     color: Colors.encre,
-    lineHeight: 44,
+    lineHeight: 34,
   },
   servingsUnit: {
     fontFamily: "Inter_500Medium",
-    fontSize: 12,
-    color: Colors.cacao,
-    marginTop: 2,
-    letterSpacing: 0.3,
+    fontSize: 14,
+    color: Colors.encre,
   },
   servingsHint: {
-    fontFamily: "Fraunces_400Regular_Italic",
+    fontFamily: "Inter_500Medium",
     fontSize: 13,
-    color: Colors.miel,
+    color: Colors.cacao,
     textAlign: "center",
-    marginTop: 14,
+    marginTop: 12,
   },
 
   groupTitle: {
-    fontFamily: "Fraunces_500Medium",
-    fontSize: 14,
-    color: Colors.cacao,
-    marginBottom: 10,
-    letterSpacing: 0.2,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 17,
+    color: Colors.encre,
+    marginBottom: 6,
+  },
+  groupBlock: {
+    borderRadius: Radius.block,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 8,
   },
   groupList: {
     gap: 2,
@@ -874,20 +875,18 @@ const styles = StyleSheet.create({
   ingredientRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.rule,
+    gap: 12,
+    paddingVertical: 11,
   },
   checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: Colors.cacao,
+    width: 24,
+    height: 24,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: Colors.creme,
+    backgroundColor: Colors.blanc,
+    borderWidth: 1.5,
+    borderColor: Colors.cacao,
   },
   checkboxOn: {
     backgroundColor: Colors.terracotta,
@@ -904,9 +903,9 @@ const styles = StyleSheet.create({
     textDecorationLine: "line-through",
   },
   ingredientQty: {
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Inter_600SemiBold",
     fontSize: 14,
-    color: Colors.cacao,
+    color: Colors.encre,
   },
   ingredientQtyDone: {
     color: Colors.cacao,
@@ -919,7 +918,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   stepNumber: {
-    fontFamily: "Fraunces_400Regular_Italic",
+    fontFamily: "Fraunces_900Black",
     fontSize: 28,
     color: Colors.terracotta,
     lineHeight: 32,
@@ -959,27 +958,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: Spacing.screen,
     paddingTop: 14,
-  },
-  ctaFade: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: -40,
-    height: 60,
+    backgroundColor: Colors.blanc,
   },
   ctaPrimary: {
     height: 56,
-    borderRadius: Radius.cta,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.terracotta,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    shadowColor: Colors.encre,
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
   },
   ctaPrimaryText: {
     fontFamily: "Inter_600SemiBold",
@@ -997,14 +985,13 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   notFoundTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 22,
-    color: Colors.encre,
+    ...Fonts.heading,
+    textAlign: "center",
   },
   backCta: {
     paddingHorizontal: 22,
-    paddingVertical: 12,
-    borderRadius: Radius.cta,
+    paddingVertical: 14,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.terracotta,
   },
   backCtaText: {

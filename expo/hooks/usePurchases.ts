@@ -9,25 +9,37 @@
 //   - purchase(plan)   : lance l'achat du package correspondant au PlanId
 //   - restore()        : restaure les achats (exigence Apple)
 //   - priceFor(plan, fallback) : prix localisé du store, sinon le prix affiché
+//   - hasTrial(plan)  : l'essai gratuit est-il encore proposé à ce compte store
+//   - annualDeal      : économie et prix par mois de l'annuel, calculés sur les
+//                       prix réels (null tant que l'offre n'est pas chargée)
 //
 // Tant que RevenueCat n'est pas branché (pas de clé, Expo Go, web), tout est
 // inerte : supported=false, offering=null, et priceFor renvoie le fallback
 // (= les prix dessinés dans le paywall). L'app ne crashe jamais.
 // =============================================================================
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PurchasesOffering, PurchasesPackage } from "react-native-purchases";
 
 import {
   addCustomerInfoListener,
   configurePurchases,
+  ensurePurchasesUser,
   ENTITLEMENT_ID,
   getCurrentOffering,
   getIsPremium,
+  getTrialEligibleIds,
   isPurchasesSupported,
   purchasePackage as doPurchase,
   restorePurchases as doRestore,
 } from "@/lib/purchases";
+import { useAuthStore } from "@/stores/authStore";
+
+/** Un achat fait sans compte reconnu ne débloquerait pas Premium. */
+async function isAccountLinked(): Promise<boolean> {
+  const userId = useAuthStore.getState().user?.id;
+  return !!userId && (await ensurePurchasesUser(userId));
+}
 
 export type PlanId = "weekly" | "monthly" | "annual" | "lifetime";
 
@@ -53,11 +65,41 @@ function findPackage(
 export type PurchaseOutcome = {
   ok: boolean;
   cancelled: boolean;
-  reason: "package_introuvable" | "non_supporte" | "erreur" | null;
+  reason:
+    | "package_introuvable"
+    | "non_supporte"
+    | "compte_non_reconnu"
+    | "erreur"
+    | null;
 };
+
+export type AnnualDeal = {
+  savingsPercent: number | null;
+  perMonth: string | null;
+};
+
+function computeAnnualDeal(offering: PurchasesOffering | null): AnnualDeal | null {
+  if (!offering) return null;
+  const annual = findPackage(offering, "annual")?.product;
+  const monthly = findPackage(offering, "monthly")?.product;
+
+  let savingsPercent: number | null = null;
+  if (
+    annual &&
+    monthly &&
+    monthly.price > 0 &&
+    annual.currencyCode === monthly.currencyCode
+  ) {
+    // Arrondi vers le bas : ne jamais annoncer plus que l'économie réelle.
+    const pct = Math.floor((1 - annual.price / (monthly.price * 12)) * 100);
+    if (pct > 0) savingsPercent = pct;
+  }
+  return { savingsPercent, perMonth: annual?.pricePerMonthString ?? null };
+}
 
 export function usePurchases() {
   const [offering, setOffering] = useState<PurchasesOffering | null>(null);
+  const [trialIds, setTrialIds] = useState<string[]>([]);
   const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
   const supported = isPurchasesSupported();
@@ -73,7 +115,11 @@ export function usePurchases() {
         getCurrentOffering(),
         getIsPremium(),
       ]);
+      const eligible = await getTrialEligibleIds(
+        off?.availablePackages.map((p) => p.product.identifier) ?? [],
+      );
       if (!mountedRef.current) return;
+      setTrialIds(eligible);
       setOffering(off);
       setIsPremium(premium);
       setLoading(false);
@@ -102,6 +148,9 @@ export function usePurchases() {
         return { ok: false, cancelled: false, reason: "package_introuvable" };
       }
       try {
+        if (!(await isAccountLinked())) {
+          return { ok: false, cancelled: false, reason: "compte_non_reconnu" };
+        }
         const res = await doPurchase(pkg);
         if (res.premium && mountedRef.current) setIsPremium(true);
         return {
@@ -117,6 +166,7 @@ export function usePurchases() {
   );
 
   const restore = useCallback(async (): Promise<boolean> => {
+    if (!(await isAccountLinked())) throw new Error("compte_non_reconnu");
     const premium = await doRestore();
     if (mountedRef.current) setIsPremium(premium);
     return premium;
@@ -130,5 +180,28 @@ export function usePurchases() {
     [offering],
   );
 
-  return { offering, isPremium, loading, supported, purchase, restore, priceFor };
+  const hasTrial = useCallback(
+    (plan: PlanId): boolean => {
+      if (plan === "lifetime") return false;
+      // Offre non chargée : aucun achat possible, on garde les textes dessinés.
+      if (!offering) return true;
+      const pkg = findPackage(offering, plan);
+      return !!pkg && trialIds.includes(pkg.product.identifier);
+    },
+    [offering, trialIds],
+  );
+
+  const annualDeal = useMemo(() => computeAnnualDeal(offering), [offering]);
+
+  return {
+    offering,
+    isPremium,
+    loading,
+    supported,
+    purchase,
+    restore,
+    priceFor,
+    hasTrial,
+    annualDeal,
+  };
 }

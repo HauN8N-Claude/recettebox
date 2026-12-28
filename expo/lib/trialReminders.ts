@@ -3,7 +3,8 @@
 // =============================================================================
 // Deux notifications programmées directement sur le téléphone (pas de serveur) :
 //   - "début" : peu après le lancement de l'essai
-//   - "fin"   : la veille de la fin de l'essai (24 h avant le prélèvement)
+//   - "fin"   : 2 jours avant la fin de l'essai (Apple demande d'annuler
+//               au moins 24 h avant), sauf si l'essai est déjà annulé
 // Identifiants fixes → reprogrammer est idempotent (on annule puis on recrée).
 // Si l'essai n'est plus en cours (annulé, converti en payant, expiré), on
 // supprime les rappels encore planifiés. Aucune permission n'est demandée ici :
@@ -65,7 +66,7 @@ export async function syncTrialReminders(info: CustomerInfo): Promise<void> {
     if (Number.isNaN(endsAt)) return;
 
     const startAt = new Date(endsAt - TRIAL_DAYS * DAY_MS + 10 * 60 * 1000);
-    const dayBefore = new Date(endsAt - DAY_MS);
+    const twoDaysBefore = new Date(endsAt - 2 * DAY_MS);
 
     await scheduleAt(
       ID_START,
@@ -73,11 +74,12 @@ export async function syncTrialReminders(info: CustomerInfo): Promise<void> {
       "Ton essai Premium est lancé 🎉",
       "3 jours pour importer tes recettes préférées. Profite !",
     );
+    if (!ent.willRenew) return;
     await scheduleAt(
       ID_END,
-      dayBefore,
-      "Ton essai se termine demain",
-      "Sans action de ta part, ton abonnement démarre automatiquement. Tu peux annuler dans les réglages App Store.",
+      twoDaysBefore,
+      "Ton essai se termine dans 2 jours",
+      "Pour ne rien payer, annule dans les prochaines 24 h, dans les réglages App Store. Sinon, ton abonnement démarre automatiquement.",
     );
   } catch (e) {
     console.log("[trial] rappels non programmés :", e);

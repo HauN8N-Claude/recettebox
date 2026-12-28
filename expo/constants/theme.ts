@@ -7,12 +7,20 @@ export const Colors = {
   cacao: "#5C4A3A",
   encre: "#2A2520",
   rule: "#E8DDC9",
+  blanc: "#FFFFFF",
+  terracottaFonce: "#A94A31",
+  saugePale: "#DDE5D3",
+  mielPale: "#FBE5BD",
+  rosePale: "#F9DDD2",
 } as const;
 
 export const Radius = {
   cta: 14,
   card: 18,
   pill: 999,
+  tile: 22,
+  block: 26,
+  hero: 36,
 } as const;
 
 export const Spacing = {
@@ -37,6 +45,19 @@ export const demoAnimations = {
 } as const;
 
 export const Fonts = {
+  hero: {
+    fontFamily: "Fraunces_900Black",
+    fontSize: 36,
+    lineHeight: 39,
+    letterSpacing: -0.6,
+    color: Colors.encre,
+  },
+  heading: {
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 21,
+    lineHeight: 26,
+    color: Colors.encre,
+  },
   titleScreen: {
     fontFamily: "Fraunces_400Regular_Italic",
     fontSize: 28,

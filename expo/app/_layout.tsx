@@ -13,6 +13,8 @@ import {
   Fraunces_400Regular_Italic,
   Fraunces_500Medium,
   Fraunces_600SemiBold,
+  Fraunces_700Bold,
+  Fraunces_900Black,
 } from "@expo-google-fonts/fraunces";
 import {
   Inter_400Regular,
@@ -30,6 +32,7 @@ import { Platform, View } from "react-native";
 import { Colors } from "@/constants/theme";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ShareIntentHandler } from "@/components/ShareIntentHandler";
+import { WelcomeOfferGate } from "@/components/WelcomeOfferGate";
 import { initAnalytics } from "@/lib/analytics";
 import { configurePurchases } from "@/lib/purchases";
 
@@ -202,6 +205,8 @@ export default function RootLayout() {
     Fraunces_400Regular_Italic,
     Fraunces_500Medium,
     Fraunces_600SemiBold,
+    Fraunces_700Bold,
+    Fraunces_900Black,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
@@ -238,6 +243,7 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <ErrorBoundary>
           <RootGate />
+          <WelcomeOfferGate />
           {Platform.OS !== "web" && <ShareIntentHandler />}
           <RootLayoutNav />
         </ErrorBoundary>

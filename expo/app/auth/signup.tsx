@@ -21,6 +21,8 @@ import { track } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase";
 import { syncOnboardingProfile } from "@/lib/api/profile";
 import useOnboardingStore from "@/stores/onboardingStore";
+import { usePendingImportStore } from "@/stores/pendingImportStore";
+import { useWelcomeOfferStore } from "@/stores/welcomeOfferStore";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -68,50 +70,62 @@ export default function SignupScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
 
-    const { data, error: authError } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: {
-          first_name: firstName.trim(),
+    const sharedLinkPending = !!usePendingImportStore.getState().url;
+    const { setSignupInProgress } = useWelcomeOfferStore.getState();
+    setSignupInProgress(true);
+    try {
+      const { data, error: authError } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            first_name: firstName.trim(),
+          },
         },
-      },
-    });
+      });
 
-    setLoading(false);
+      setLoading(false);
 
-    if (authError) {
-      setError(mapSignupError(authError.message));
-      if (Platform.OS !== "web") {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+      if (authError) {
+        setError(mapSignupError(authError.message));
+        if (Platform.OS !== "web") {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+        }
+        return;
       }
-      return;
+
+      track("account_created");
+
+      // Une recette partagée en attente passe avant l'offre Premium.
+      if (data.user && !sharedLinkPending) {
+        useWelcomeOfferStore.getState().markDue(data.user.id);
+      }
+
+      if (data.session) {
+        // Sync onboarding -> profil Supabase en arriere-plan (fire-and-forget).
+        // Ne bloque pas la navigation : si ca echoue, B6.3 rejouera au prochain
+        // demarrage en regardant profiles.onboarding_completed_at.
+        void syncOnboardingProfile(useOnboardingStore.getState()).catch(() => {});
+        // Première utilisation : on atterrit sur la Bibliothèque vide (empty
+        // state avec les 3 étapes « Ouvre Insta → Partager → RecetteBox »)
+        // plutôt que sur l'Accueil — c'est l'action concrète à faire en premier.
+        router.replace("/(tabs)/library");
+        return;
+      }
+
+      Alert.alert(
+        "Vérifie ta boîte mail",
+        "On vient de t'envoyer un email pour confirmer ton inscription. Clique le lien pour activer ton compte, puis reviens te connecter.",
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/auth/login"),
+          },
+        ],
+      );
+    } finally {
+      setSignupInProgress(false);
     }
-
-    track("account_created");
-
-    if (data.session) {
-      // Sync onboarding -> profil Supabase en arriere-plan (fire-and-forget).
-      // Ne bloque pas la navigation : si ca echoue, B6.3 rejouera au prochain
-      // demarrage en regardant profiles.onboarding_completed_at.
-      void syncOnboardingProfile(useOnboardingStore.getState()).catch(() => {});
-      // Première utilisation : on atterrit sur la Bibliothèque vide (empty
-      // state avec les 3 étapes « Ouvre Insta → Partager → RecetteBox »)
-      // plutôt que sur l'Accueil — c'est l'action concrète à faire en premier.
-      router.replace("/(tabs)/library");
-      return;
-    }
-
-    Alert.alert(
-      "Vérifie ta boîte mail",
-      "On vient de t'envoyer un email pour confirmer ton inscription. Clique le lien pour activer ton compte, puis reviens te connecter.",
-      [
-        {
-          text: "OK",
-          onPress: () => router.replace("/auth/login"),
-        },
-      ],
-    );
   };
 
   const goToLogin = () => {

@@ -38,6 +38,11 @@ import { useServingsStore } from "@/stores/servingsStore";
 import { useCheckedIngredientsStore } from "@/stores/checkedIngredientsStore";
 import { useShoppingListStore } from "@/stores/shoppingListStore";
 
+const GROUP_COLORS = [Colors.saugePale, Colors.mielPale, Colors.rosePale];
+
+// Le bloc vert dépasse au-dessus de l'écran : pas de bande crème quand on tire la liste vers le bas.
+const OVERSCROLL = 400;
+
 // --- Ligne d'ingrédient (isolée) ---
 //
 // Chaque ligne s'abonne UNIQUEMENT à son propre état coché (sélecteur étroit →
@@ -310,25 +315,27 @@ export default function ShoppingListScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
       >
         {/* Recipe summary card */}
-        <Reveal delay={80}>
-          <View style={styles.summaryCard}>
-            <Image
-              source={{ uri: recipe.imageUrl }}
-              style={styles.summaryImage}
-            />
-            <View style={styles.summaryText}>
-              <Text style={styles.summaryTitle} numberOfLines={2}>
-                {recipe.title}
-              </Text>
-              <View style={styles.summaryMetaRow}>
-                <SourceIcon source={recipe.source} size={11} />
-                <Text style={styles.summaryMeta} numberOfLines={1}>
-                  {recipe.sourceAuthor ?? "Carnet perso"}
+        <View style={styles.hero}>
+          <Reveal delay={80}>
+            <View style={styles.summaryCard}>
+              <Image
+                source={{ uri: recipe.imageUrl }}
+                style={styles.summaryImage}
+              />
+              <View style={styles.summaryText}>
+                <Text style={styles.summaryTitle} numberOfLines={2}>
+                  {recipe.title}
                 </Text>
+                <View style={styles.summaryMetaRow}>
+                  <SourceIcon source={recipe.source} size={11} />
+                  <Text style={styles.summaryMeta} numberOfLines={1}>
+                    {recipe.sourceAuthor ?? "Carnet perso"}
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        </Reveal>
+          </Reveal>
+        </View>
 
         {/* Servings selector */}
         <Reveal delay={180}>
@@ -393,9 +400,18 @@ export default function ShoppingListScreen() {
                 </Text>
               </Pressable>
             </View>
-            <View style={{ gap: 22 }}>
-              {grouped.map((group) => (
-                <View key={group.cat}>
+            <View style={{ gap: 12 }}>
+              {grouped.map((group, groupIdx) => (
+                <View
+                  key={group.cat}
+                  style={[
+                    styles.groupBlock,
+                    {
+                      backgroundColor:
+                        GROUP_COLORS[groupIdx % GROUP_COLORS.length],
+                    },
+                  ]}
+                >
                   <Text style={styles.groupTitle}>{group.cat}</Text>
                   <View style={styles.groupList}>
                     {group.items.map((ing) => (
@@ -430,7 +446,7 @@ export default function ShoppingListScreen() {
               haptic={false}
               accessibilityLabel="Voir mes courses"
             >
-              <Check size={18} color={Colors.sauge} strokeWidth={2.6} />
+              <Check size={18} color={Colors.encre} strokeWidth={2.6} />
               <Text style={[styles.addCtaText, styles.addCtaTextDone]}>
                 Ajouté — voir mes courses 🧺
               </Text>
@@ -471,14 +487,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingBottom: 8,
+    paddingHorizontal: Spacing.screen,
+    paddingBottom: 10,
+    backgroundColor: Colors.sauge,
+    zIndex: 1,
   },
   iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.cremeDeep,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.blanc,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -487,19 +505,16 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 14,
-    marginHorizontal: Spacing.screen,
-    marginTop: 16,
     padding: 12,
-    backgroundColor: Colors.cremeDeep,
-    borderRadius: Radius.cta,
-    borderWidth: 1,
-    borderColor: Colors.rule,
+    backgroundColor: Colors.blanc,
+    borderRadius: Radius.block,
   },
   summaryImage: {
-    width: 72,
-    height: 72,
-    borderRadius: 12,
+    width: 76,
+    height: 76,
+    borderRadius: 18,
     backgroundColor: Colors.rule,
   },
   summaryText: {
@@ -508,10 +523,10 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   summaryTitle: {
-    fontFamily: "Fraunces_500Medium",
-    fontSize: 16,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 18,
+    lineHeight: 23,
     color: Colors.encre,
-    lineHeight: 20,
   },
   summaryMetaRow: {
     flexDirection: "row",
@@ -526,15 +541,14 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: Spacing.screen,
-    marginTop: Spacing.section,
+    marginTop: 28,
   },
   sectionLabel: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    color: Colors.sauge,
-    marginBottom: 16,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 21,
+    lineHeight: 26,
+    color: Colors.encre,
+    marginBottom: 14,
   },
   sectionHeaderRow: {
     flexDirection: "row",
@@ -548,72 +562,77 @@ const styles = StyleSheet.create({
   },
   toggleAllText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 13,
-    color: Colors.terracotta,
+    fontSize: 14,
+    color: Colors.terracottaFonce,
   },
   servingsRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 6,
+    padding: 8,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.rosePale,
   },
   servingsButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.cremeDeep,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.blanc,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: Colors.rule,
   },
   servingsButtonDisabled: {
     opacity: 0.4,
   },
   servingsValueWrap: {
-    alignItems: "center",
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "center",
+    gap: 6,
+    minWidth: 120,
   },
   servingsValue: {
-    fontFamily: "Fraunces_500Medium",
-    fontSize: 24,
+    fontFamily: "Fraunces_900Black",
+    fontSize: 28,
+    lineHeight: 34,
     color: Colors.encre,
   },
   servingsUnit: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-    color: Colors.cacao,
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+    color: Colors.encre,
   },
   servingsHint: {
-    marginTop: 8,
+    marginTop: 12,
     textAlign: "center",
-    fontFamily: "Inter_400Regular",
-    fontStyle: "italic",
-    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    fontSize: 13,
     color: Colors.cacao,
   },
   groupTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 14,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 17,
     color: Colors.encre,
-    marginBottom: 10,
+    marginBottom: 6,
   },
   groupList: {
-    gap: 12,
+    gap: 2,
   },
   ingredientRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    paddingVertical: 11,
   },
   checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    borderWidth: 1.5,
     borderColor: Colors.cacao,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "transparent",
+    backgroundColor: Colors.blanc,
   },
   checkboxOn: {
     backgroundColor: Colors.terracotta,
@@ -621,8 +640,8 @@ const styles = StyleSheet.create({
   },
   ingredientName: {
     flex: 1,
-    fontFamily: "Inter_500Medium",
-    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    fontSize: 15,
     color: Colors.encre,
   },
   ingredientNameDone: {
@@ -630,37 +649,33 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   ingredientQty: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: Colors.cacao,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    color: Colors.encre,
   },
   ingredientQtyDone: {
     opacity: 0.5,
   },
   ctaBar: {
     paddingHorizontal: Spacing.screen,
-    paddingTop: 12,
-    backgroundColor: Colors.creme,
-    borderTopWidth: 1,
-    borderTopColor: Colors.rule,
+    paddingTop: 14,
+    backgroundColor: Colors.blanc,
   },
   addCta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    height: 54,
-    borderRadius: Radius.cta,
+    height: 56,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.terracotta,
   },
   addCtaDone: {
-    backgroundColor: Colors.cremeDeep,
-    borderWidth: 1,
-    borderColor: Colors.sauge,
+    backgroundColor: Colors.saugePale,
   },
   addCtaText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
+    fontSize: 16,
     color: Colors.creme,
     letterSpacing: 0.2,
   },
@@ -706,5 +721,20 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     fontSize: 14,
     color: Colors.creme,
+  },
+  hero: {
+    backgroundColor: Colors.sauge,
+    borderBottomLeftRadius: Radius.hero,
+    borderBottomRightRadius: Radius.hero,
+    marginTop: -OVERSCROLL,
+    paddingTop: OVERSCROLL + 6,
+    paddingHorizontal: Spacing.screen,
+    paddingBottom: 24,
+  },
+  groupBlock: {
+    borderRadius: Radius.block,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 8,
   },
 });

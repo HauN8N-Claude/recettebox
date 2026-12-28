@@ -42,6 +42,19 @@ export function openSystemSettings(): void {
   Linking.openSettings().catch(() => {});
 }
 
+/** Demande l'autorisation si elle n'a jamais été demandée. */
+export async function ensureNotificationPermission(): Promise<boolean> {
+  if (!Device.isDevice || Platform.OS === "web") return false;
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== "undetermined") return status === "granted";
+    const asked = await Notifications.requestPermissionsAsync();
+    return asked.status === "granted";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Enregistre un token Expo Push pour l'utilisateur connecté.
  * Best-effort : logue silencieusement les erreurs, ne plante jamais l'app.
@@ -64,14 +77,7 @@ export async function registerPushTokenForUser(userId: string): Promise<void> {
       return;
     }
 
-    // Permission
-    const { status: existing } = await Notifications.getPermissionsAsync();
-    let finalStatus = existing;
-    if (existing === "undetermined") {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    if (finalStatus !== "granted") {
+    if (!(await ensureNotificationPermission())) {
       console.log("[push] skip — permission non accordée");
       return;
     }

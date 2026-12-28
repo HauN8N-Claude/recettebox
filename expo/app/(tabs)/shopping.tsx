@@ -28,6 +28,11 @@ import { useShoppingListStore } from "@/stores/shoppingListStore";
 import { useServingsStore } from "@/stores/servingsStore";
 import { useCheckedIngredientsStore } from "@/stores/checkedIngredientsStore";
 
+const GROUP_COLORS = [Colors.saugePale, Colors.mielPale, Colors.rosePale];
+
+// Le bloc vert dépasse au-dessus de l'écran : pas de bande crème quand on tire la liste vers le bas.
+const OVERSCROLL = 400;
+
 type CourseItem = {
   recipeId: string;
   idx: number;
@@ -189,7 +194,7 @@ export default function ShoppingScreen() {
           ]}
         >
           <View style={styles.emptyIcon}>
-            <ShoppingBasket size={34} color={Colors.sauge} strokeWidth={1.8} />
+            <ShoppingBasket size={36} color={Colors.encre} strokeWidth={1.8} />
           </View>
           <Text style={styles.emptyTitle}>Ta liste est vide.</Text>
           <Text style={styles.emptyBody}>
@@ -221,13 +226,17 @@ export default function ShoppingScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 24,
           paddingBottom: insets.bottom + 120,
         }}
       >
         {/* En-tête */}
         <Reveal delay={0}>
-          <View style={styles.header}>
+          <View
+            style={[
+              styles.header,
+              { paddingTop: OVERSCROLL + insets.top + 20 },
+            ]}
+          >
             <View style={styles.headerTop}>
               <Text style={styles.headerTitle}>Mes courses</Text>
               <Pressable
@@ -244,13 +253,9 @@ export default function ShoppingScreen() {
               {recipeIds.length} recette{recipeIds.length > 1 ? "s" : ""} ·{" "}
               {totalToBuy} article{totalToBuy > 1 ? "s" : ""} à acheter
             </Text>
-          </View>
-        </Reveal>
 
-        {/* Recettes validées (avec retrait) */}
-        <Reveal delay={120}>
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Recettes dans ma liste</Text>
+            {/* Recettes validées (avec retrait) */}
+            <Text style={styles.chipsLabel}>Recettes dans ma liste</Text>
             <View style={styles.chipsWrap}>
               {recipeCards.map((r) => (
                 <View key={r.id} style={styles.chip}>
@@ -285,9 +290,18 @@ export default function ShoppingScreen() {
           <Reveal delay={220}>
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>À acheter</Text>
-              <View style={{ gap: 22 }}>
-                {groups.map((group) => (
-                  <View key={group.cat}>
+              <View style={{ gap: 12 }}>
+                {groups.map((group, groupIdx) => (
+                  <View
+                    key={group.cat}
+                    style={[
+                      styles.groupBlock,
+                      {
+                        backgroundColor:
+                          GROUP_COLORS[groupIdx % GROUP_COLORS.length],
+                      },
+                    ]}
+                  >
                     <Text style={styles.groupTitle}>{group.cat}</Text>
                     <View style={styles.groupList}>
                       {group.items.map((it) => (
@@ -329,8 +343,12 @@ export default function ShoppingScreen() {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: Colors.creme },
   header: {
+    backgroundColor: Colors.sauge,
+    borderBottomLeftRadius: Radius.hero,
+    borderBottomRightRadius: Radius.hero,
+    marginTop: -OVERSCROLL,
     paddingHorizontal: Spacing.screen,
-    marginBottom: 8,
+    paddingBottom: 26,
   },
   headerTop: {
     flexDirection: "row",
@@ -338,35 +356,36 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   headerTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 30,
+    fontFamily: "Fraunces_900Black",
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.6,
     color: Colors.encre,
   },
   headerIconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.cremeDeep,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.blanc,
     alignItems: "center",
     justifyContent: "center",
   },
   headerSub: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.cacao,
-    marginTop: 6,
+    fontFamily: "Inter_500Medium",
+    fontSize: 15,
+    color: Colors.encre,
+    marginTop: 4,
   },
   section: {
     paddingHorizontal: Spacing.screen,
-    marginTop: Spacing.section,
+    marginTop: 28,
   },
   sectionLabel: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    color: Colors.sauge,
-    marginBottom: 16,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 21,
+    lineHeight: 26,
+    color: Colors.encre,
+    marginBottom: 14,
   },
   chipsWrap: {
     flexDirection: "row",
@@ -378,12 +397,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     maxWidth: "100%",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.cremeDeep,
-    borderWidth: 1,
-    borderColor: Colors.rule,
+    backgroundColor: Colors.blanc,
   },
   chipText: {
     flexShrink: 1,
@@ -392,28 +409,29 @@ const styles = StyleSheet.create({
     color: Colors.encre,
   },
   groupTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 14,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 17,
     color: Colors.encre,
-    marginBottom: 10,
+    marginBottom: 6,
   },
   groupList: {
-    gap: 12,
+    gap: 2,
   },
   itemRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    paddingVertical: 11,
   },
   checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    borderWidth: 1.5,
     borderColor: Colors.cacao,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "transparent",
+    backgroundColor: Colors.blanc,
   },
   checkboxOn: {
     backgroundColor: Colors.terracotta,
@@ -421,14 +439,14 @@ const styles = StyleSheet.create({
   },
   itemName: {
     flex: 1,
-    fontFamily: "Inter_500Medium",
-    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    fontSize: 15,
     color: Colors.encre,
   },
   itemQty: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: Colors.cacao,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    color: Colors.encre,
   },
   itemDone: {
     textDecorationLine: "line-through",
@@ -471,17 +489,19 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   emptyIcon: {
-    width: 84,
-    height: 84,
-    borderRadius: 999,
-    backgroundColor: Colors.cremeDeep,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: Colors.saugePale,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 6,
   },
   emptyTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 26,
+    fontFamily: "Fraunces_900Black",
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.4,
     color: Colors.encre,
     textAlign: "center",
   },
@@ -499,17 +519,30 @@ const styles = StyleSheet.create({
   },
   emptyCta: {
     marginTop: 10,
-    height: 50,
-    paddingHorizontal: 28,
-    borderRadius: Radius.cta,
+    height: 56,
+    paddingHorizontal: 32,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.terracotta,
     alignItems: "center",
     justifyContent: "center",
   },
   emptyCtaText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
+    fontSize: 16,
     color: Colors.creme,
     letterSpacing: 0.2,
+  },
+  chipsLabel: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 13,
+    color: Colors.encre,
+    marginTop: 20,
+    marginBottom: 10,
+  },
+  groupBlock: {
+    borderRadius: Radius.block,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 8,
   },
 });

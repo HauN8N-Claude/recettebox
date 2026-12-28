@@ -154,10 +154,8 @@ function Tile({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Colors.cremeDeep,
-    borderRadius: Radius.card,
-    borderWidth: 1,
-    borderColor: Colors.rule,
+    backgroundColor: Colors.blanc,
+    borderRadius: Radius.block,
     padding: 20,
   },
   top: {
@@ -175,7 +173,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   kcal: {
-    fontFamily: "Fraunces_500Medium",
+    fontFamily: "Fraunces_700Bold",
     fontSize: 30,
     color: Colors.encre,
     lineHeight: 34,
@@ -211,7 +209,7 @@ const styles = StyleSheet.create({
     color: Colors.cacao,
   },
   legendValue: {
-    fontFamily: "Fraunces_500Medium",
+    fontFamily: "Fraunces_700Bold",
     fontSize: 17,
     color: Colors.encre,
     marginTop: 1,
@@ -241,7 +239,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   tileValue: {
-    fontFamily: "Fraunces_500Medium",
+    fontFamily: "Fraunces_700Bold",
     fontSize: 16,
     color: Colors.encre,
     marginTop: 3,
@@ -265,7 +263,7 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   emptyTitle: {
-    fontFamily: "Fraunces_500Medium",
+    fontFamily: "Fraunces_700Bold",
     fontSize: 18,
     color: Colors.encre,
   },

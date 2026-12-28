@@ -2,7 +2,6 @@ import { create } from "zustand";
 import type { Session, User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
-import { registerPushTokenForUser } from "@/lib/pushNotifications";
 import {
   identifyPurchasesUser,
   logOutPurchases,
@@ -84,10 +83,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           user: data.session?.user ?? null,
           ready: true,
         });
-        // Si l'utilisateur est déjà connecté au boot, tenter d'enregistrer
-        // un push token (réinstall, nouveau device, etc.). Best-effort.
         if (data.session?.user?.id) {
-          registerPushTokenForUser(data.session.user.id).catch(() => {});
           // Associe les achats RevenueCat à cet utilisateur (app_user_id).
           identifyPurchasesUser(data.session.user.id).catch(() => {});
           // B6.3 : tentative d'hydratation du profil onboarding depuis la BD
@@ -107,10 +103,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         user: session?.user ?? null,
         ready: true,
       });
-      // À chaque nouvelle connexion (login ou signup), enregistrer un push token
-      // pour ce device. Best-effort, ne bloque pas l'auth si ça plante.
+      // Les notifications sont demandées par WelcomeOfferGate, après l'offre
+      // Premium éventuelle.
       if (event === "SIGNED_IN" && session?.user?.id) {
-        registerPushTokenForUser(session.user.id).catch(() => {});
         // Associe les achats RevenueCat à cet utilisateur (app_user_id).
         identifyPurchasesUser(session.user.id).catch(() => {});
         // B6.3 : même logique que dans init(), pour le cas login (pas le signup

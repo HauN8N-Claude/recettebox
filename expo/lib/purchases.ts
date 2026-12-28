@@ -89,15 +89,43 @@ export function configurePurchases(): void {
   }
 }
 
-/** Associe l'achat à l'utilisateur Supabase (app_user_id côté RevenueCat). */
-export async function identifyPurchasesUser(userId: string): Promise<void> {
+/**
+ * Associe l'achat à l'utilisateur Supabase (app_user_id côté RevenueCat).
+ * Renvoie false si l'association n'a pas pu se faire.
+ */
+export async function identifyPurchasesUser(userId: string): Promise<boolean> {
   const P = load();
-  if (!P || !configured) return;
+  if (!P || !configured) return false;
   try {
     const { customerInfo } = await P.logIn(userId);
     syncTrialReminders(customerInfo);
+    return true;
   } catch (e) {
     console.warn("[purchases] logIn a échoué", e);
+    return false;
+  }
+}
+
+/** Vérifie que RevenueCat est bien sur ce compte, et l'y associe sinon. */
+export async function ensurePurchasesUser(userId: string): Promise<boolean> {
+  const P = load();
+  if (!P || !configured) return false;
+  try {
+    if ((await P.getAppUserID()) === userId) return true;
+  } catch {
+    return false;
+  }
+  return identifyPurchasesUser(userId);
+}
+
+/** Reprogramme les rappels d'essai d'après l'abonnement actuel. */
+export async function refreshTrialReminders(): Promise<void> {
+  const P = load();
+  if (!P || !configured) return;
+  try {
+    await syncTrialReminders(await P.getCustomerInfo());
+  } catch (e) {
+    console.warn("[purchases] rappels d'essai non actualisés", e);
   }
 }
 
@@ -126,6 +154,28 @@ export async function getCurrentOffering(): Promise<PurchasesOffering | null> {
   } catch (e) {
     console.warn("[purchases] getOfferings a échoué", e);
     return null;
+  }
+}
+
+/** INTRO_ELIGIBILITY_STATUS_ELIGIBLE (enum natif, non importable statiquement). */
+const TRIAL_ELIGIBLE = 2;
+
+/**
+ * Ids des produits dont l'essai gratuit est encore disponible pour ce compte
+ * store. Statut inconnu ou erreur → exclu : on ne promet pas un essai incertain.
+ */
+export async function getTrialEligibleIds(
+  productIds: string[],
+): Promise<string[]> {
+  const P = load();
+  if (!P || !configured || productIds.length === 0) return [];
+  try {
+    const res: Record<string, { status: number }> =
+      await P.checkTrialOrIntroductoryPriceEligibility(productIds);
+    return productIds.filter((id) => res[id]?.status === TRIAL_ELIGIBLE);
+  } catch (e) {
+    console.warn("[purchases] vérification de l'essai a échoué", e);
+    return [];
   }
 }
 

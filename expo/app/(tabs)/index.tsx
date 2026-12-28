@@ -6,23 +6,35 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
-import { ArrowRight, Link2 } from "lucide-react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { ArrowRight, ChefHat, Clock, Link2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Colors, Radius, Spacing } from "@/constants/theme";
-import { currentUser } from "@/constants/mockData";
+import { Colors, Fonts, Radius } from "@/constants/theme";
+import type { Recipe } from "@/constants/mockData";
 import { useRecipes } from "@/lib/api/recipes";
-import { useAuthStore } from "@/stores/authStore";
 import { Reveal } from "@/components/Reveal";
 import { PressableScale } from "@/components/PressableScale";
 import { SourceIcon } from "@/components/SourceIcon";
 
+const TINTS = [Colors.saugePale, Colors.rosePale, Colors.mielPale];
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
+  const camilleWidth = Math.min(150, Math.round(screenWidth * 0.4));
+  const camilleHeight = camilleWidth * 2.02;
+  const [isFocused, setIsFocused] = useState<boolean>(true);
+  useFocusEffect(
+    useCallback(() => {
+      setIsFocused(true);
+      return () => setIsFocused(false);
+    }, []),
+  );
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [revealKey, setRevealKey] = useState<number>(0);
 
@@ -34,13 +46,6 @@ export default function HomeScreen() {
   // les 4 suivantes alimentent le carrousel "Récemment importées".
   const suggestedRecipe = recipesList[0];
   const recentlyImported = recipesList.slice(1, 5);
-
-  // Nouvel utilisateur sans aucune recette → on affiche l'état vide didactique
-  // (le geste de partage) à la place du hero de stats.
-  const user = useAuthStore((s) => s.user);
-  const firstName =
-    (user?.user_metadata?.first_name as string | undefined)?.trim() ||
-    currentUser.firstName;
   const isEmpty = !recipesQuery.isLoading && recipesList.length === 0;
 
   const onRefresh = useCallback(async () => {
@@ -53,184 +58,168 @@ export default function HomeScreen() {
     }
   }, [recipesQuery]);
 
+  const suggestedMinutes = suggestedRecipe
+    ? suggestedRecipe.prepTimeMinutes + suggestedRecipe.cookTimeMinutes
+    : 0;
+
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={{
-        paddingTop: insets.top + 12,
-        paddingBottom: 120,
-      }}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={Colors.terracotta}
-          colors={[Colors.terracotta]}
-        />
-      }
-    >
-      {/* HEADER */}
-      <Reveal key={`h-${revealKey}`} delay={0}>
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.hello}>
-              Bonjour {firstName} <Text>☀️</Text>
-            </Text>
+    <View style={styles.screen}>
+      {isFocused && <StatusBar style="light" />}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.blanc}
+            colors={[Colors.terracotta]}
+            progressViewOffset={insets.top}
+          />
+        }
+      >
+        {/* Prolonge le terracotta quand on tire l'écran vers le bas (iOS). */}
+        <View style={styles.overscroll} />
+
+        <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+          <View style={styles.scene} pointerEvents="none">
+            <View style={styles.sun} />
+            <Image
+              source={require("@/assets/images/camille.png")}
+              style={[
+                styles.camille,
+                {
+                  width: camilleWidth,
+                  height: camilleHeight,
+                  bottom: -camilleHeight * 0.342,
+                },
+              ]}
+              resizeMode="contain"
+            />
           </View>
-          <PressableScale
-            onPress={() => router.push("/(tabs)/profile")}
-            style={styles.avatar}
-          >
-            <Text style={styles.avatarText}>
-              {firstName.charAt(0)}
-            </Text>
-          </PressableScale>
-        </View>
-      </Reveal>
 
-      {/* ÉTAT VIDE — nouvel utilisateur : on enseigne le geste de partage */}
-      {isEmpty && (
-        <Reveal key={`e-${revealKey}`} delay={200}>
-          <View style={styles.emptyWrap}>
-            <Text style={styles.emptyTitle}>
-              Ta première recette t&apos;attend.
-            </Text>
-            <Text style={styles.emptySub}>
-              Importe-la en 3 gestes, directement depuis Insta ou TikTok :
-            </Text>
-            <View style={styles.emptySteps}>
-              <EmptyStep
-                n="1"
-                text="Ouvre un Reel ou une vidéo TikTok de recette"
+          <View style={styles.logoRow}>
+            <PressableScale
+              onPress={() => router.push("/(tabs)/profile")}
+              accessibilityRole="button"
+              accessibilityLabel="Ouvrir mon profil"
+              hitSlop={8}
+            >
+              <Image
+                source={require("@/assets/images/logo-blanc.png")}
+                style={styles.logo}
               />
-              <EmptyStep n="2" text="Appuie sur « Partager »" />
-              <EmptyStep
-                n="3"
-                text="Choisis RecetteBox — on s'occupe du reste"
-              />
-            </View>
+            </PressableScale>
           </View>
-        </Reveal>
-      )}
 
-      {/* HERO PROGRESS */}
-      {!isEmpty && (
-      <Reveal key={`p-${revealKey}`} delay={200}>
-        <View style={styles.heroWrap}>
-          <LinearGradient
-            colors={[Colors.creme, "rgba(232,184,106,0.14)"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.hero}
-          >
-            <Text style={styles.heroLabel}>TON CARNET</Text>
-            <Text style={styles.heroStat}>
-              {recipesList.length}{" "}
-              {recipesList.length > 1 ? "recettes" : "recette"}
-            </Text>
-            <Text style={styles.heroSub}>
-              Tes recettes préférées, prêtes à cuisiner.
-            </Text>
-          </LinearGradient>
-        </View>
-      </Reveal>
-      )}
+          <Text style={[styles.heroTitle, screenWidth < 360 && styles.heroTitleSmall]} maxFontSizeMultiplier={1.1}>
+            Une recette{"\n"}à garder ?
+          </Text>
+          <Text style={styles.heroSub} maxFontSizeMultiplier={1.2}>
+            Colle le lien, je m&apos;occupe du reste.
+          </Text>
 
-      <Reveal key={`l-${revealKey}`} delay={290}>
-        <View style={styles.pasteWrap}>
           <PressableScale
             onPress={() => router.push("/import")}
             style={styles.pasteBtn}
-            scaleTo={0.97}
-            haptic
+            accessibilityRole="button"
           >
-            <Link2 size={16} color={Colors.terracotta} strokeWidth={2.2} />
-            <Text style={styles.pasteBtnText}>Coller un lien de recette</Text>
+            <Link2 size={22} color={Colors.terracottaFonce} strokeWidth={2.2} />
+            <Text style={styles.pasteBtnText} maxFontSizeMultiplier={1.2}>
+              Coller un lien de recette
+            </Text>
           </PressableScale>
         </View>
-      </Reveal>
 
-      {/* SUGGESTION (masqué si pas de recettes en BD) */}
-      {suggestedRecipe && (
-        <Reveal key={`s-${revealKey}`} delay={380}>
-          <View style={styles.section}>
-            <Text style={[styles.systemLabel, { color: Colors.sauge }]}>
-              Suggestion du jour
-            </Text>
-            <PressableScale
-              onPress={() => router.push(`/recipe/${suggestedRecipe.id}`)}
-              style={styles.suggestionCard}
-            >
-              <Image
-                source={{ uri: suggestedRecipe.imageUrl }}
-                style={styles.suggestionImage}
-              />
-              <View style={styles.suggestionBody}>
-                <Text style={styles.suggestionTitle} numberOfLines={2}>
-                  {suggestedRecipe.title}
-                </Text>
-                <View style={styles.pillRow}>
-                  <View style={styles.saugePill}>
-                    <Text style={styles.saugePillText}>Anti-gaspi</Text>
-                  </View>
-                </View>
-                <Text style={styles.suggestionMeta}>
-                  {suggestedRecipe.prepTimeMinutes +
-                    suggestedRecipe.cookTimeMinutes}{" "}
-                  min · {suggestedRecipe.servings} personnes
-                </Text>
-                <View style={styles.ghostCta}>
-                  <Text style={styles.ghostCtaText}>Voir la recette</Text>
-                  <ArrowRight size={14} color={Colors.terracotta} strokeWidth={2.2} />
-                </View>
+        {isEmpty && (
+          <Reveal key={`e-${revealKey}`} delay={120}>
+            <View style={styles.section}>
+              <Text style={styles.heading}>Ta première recette en 3 gestes</Text>
+              <View style={styles.steps}>
+                <EmptyStep
+                  n={1}
+                  text="Ouvre un Reel ou une vidéo TikTok de recette"
+                />
+                <EmptyStep n={2} text="Appuie sur « Partager »" />
+                <EmptyStep
+                  n={3}
+                  text="Choisis RecetteBox, on s'occupe du reste"
+                />
               </View>
-            </PressableScale>
-          </View>
-        </Reveal>
-      )}
+            </View>
+          </Reveal>
+        )}
 
-      {/* RECENTLY IMPORTED (masqué si pas assez de recettes en BD) */}
-      {recentlyImported.length > 0 && (
-        <Reveal key={`r-${revealKey}`} delay={740}>
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.systemLabel, { color: Colors.cacao }]}>
+        {suggestedRecipe && (
+          <Reveal key={`s-${revealKey}`} delay={120}>
+            <View style={styles.section}>
+              <Text style={styles.heading}>Suggestion du jour</Text>
+              <PressableScale
+                onPress={() => router.push(`/recipe/${suggestedRecipe.id}`)}
+                style={styles.suggestionCard}
+              >
+                <RecipePhoto
+                  recipe={suggestedRecipe}
+                  style={styles.suggestionImage}
+                />
+                <View style={styles.suggestionBody}>
+                  <Text style={styles.suggestionTitle} numberOfLines={3}>
+                    {suggestedRecipe.title}
+                  </Text>
+                  {suggestedMinutes > 0 && (
+                    <View style={styles.metaRow}>
+                      <Clock size={16} color={Colors.encre} strokeWidth={2} />
+                      <Text style={styles.metaText}>{suggestedMinutes} min</Text>
+                    </View>
+                  )}
+                </View>
+              </PressableScale>
+            </View>
+          </Reveal>
+        )}
+
+        {recentlyImported.length > 0 && (
+          <Reveal key={`r-${revealKey}`} delay={220}>
+            <View style={[styles.section, styles.sectionHeader]}>
+              <Text style={[styles.heading, styles.headingInline]}>
                 Récemment importées
               </Text>
               <PressableScale
                 onPress={() => router.push("/(tabs)/library")}
-                haptic
+                style={styles.linkRow}
+                hitSlop={10}
               >
-                <View style={styles.linkRow}>
-                  <Text style={styles.linkText}>Voir tout</Text>
-                  <ArrowRight size={13} color={Colors.terracotta} strokeWidth={2.2} />
-                </View>
+                <Text style={styles.linkText}>Voir tout</Text>
+                <ArrowRight
+                  size={15}
+                  color={Colors.terracottaFonce}
+                  strokeWidth={2.2}
+                />
               </PressableScale>
             </View>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              snapToInterval={172}
+              snapToInterval={170}
               decelerationRate="fast"
               contentContainerStyle={styles.carousel}
             >
-              {recentlyImported.map((r) => (
+              {recentlyImported.map((r, i) => (
                 <PressableScale
                   key={r.id}
                   onPress={() => router.push(`/recipe/${r.id}`)}
-                  style={styles.miniCard}
+                  style={[
+                    styles.miniCard,
+                    { backgroundColor: TINTS[i % TINTS.length] },
+                  ]}
                 >
-                  <Image
-                    source={{ uri: r.imageUrl }}
-                    style={styles.miniImage}
-                  />
+                  <RecipePhoto recipe={r} style={styles.miniImage} />
                   <View style={styles.miniBody}>
                     <Text style={styles.miniTitle} numberOfLines={2}>
                       {r.title}
                     </Text>
                     <View style={styles.miniSourceRow}>
-                      <SourceIcon source={r.source} />
+                      <SourceIcon source={r.source} size={13} />
                       <Text style={styles.miniSource} numberOfLines={1}>
                         {r.sourceAuthor ?? "Carnet perso"}
                       </Text>
@@ -239,201 +228,162 @@ export default function HomeScreen() {
                 </PressableScale>
               ))}
             </ScrollView>
-          </View>
-        </Reveal>
-      )}
+          </Reveal>
+        )}
+      </ScrollView>
 
-      {/* FOOTER WHISPER */}
-      <Reveal key={`f-${revealKey}`} delay={920}>
-        <View style={styles.footer}>
-          <View style={styles.footerRule} />
-          <Text style={styles.footerText}>
-            Remettre de l&apos;ordre dans ton chaos, une recette à la fois.
-          </Text>
-        </View>
-      </Reveal>
-    </ScrollView>
-  );
-}
-
-function EmptyStep({ n, text }: { n: string; text: string }) {
-  return (
-    <View style={styles.emptyStepRow}>
-      <LinearGradient
-        colors={[Colors.terracotta, Colors.miel]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.emptyStepNum}
-      >
-        <Text style={styles.emptyStepNumText}>{n}</Text>
-      </LinearGradient>
-      <Text style={styles.emptyStepText}>{text}</Text>
+      {/* Garde l'heure et la batterie lisibles quand le contenu défile dessous. */}
+      <View
+        style={[styles.statusStrip, { height: insets.top }]}
+        pointerEvents="none"
+      />
     </View>
   );
 }
 
+function RecipePhoto({
+  recipe,
+  style,
+}: {
+  recipe: Recipe;
+  style: { width: number; height?: number; minHeight?: number };
+}) {
+  return (
+    <View style={[style, styles.photo]}>
+      <ChefHat size={34} color={Colors.terracotta} strokeWidth={1.6} />
+      {!!recipe.imageUrl && (
+        <Image
+          source={{ uri: recipe.imageUrl }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+      )}
+    </View>
+  );
+}
+
+function EmptyStep({ n, text }: { n: number; text: string }) {
+  return (
+    <View style={[styles.step, { backgroundColor: TINTS[n - 1] }]}>
+      <Text style={styles.stepNum}>{n}</Text>
+      <Text style={styles.stepText}>{text}</Text>
+    </View>
+  );
+}
+
+const SIDE = 20;
+
 const styles = StyleSheet.create({
-  scroll: {
+  screen: {
     flex: 1,
     backgroundColor: Colors.creme,
   },
-  emptyWrap: {
-    marginHorizontal: Spacing.screen,
-    backgroundColor: Colors.cremeDeep,
-    borderRadius: Radius.card,
-    borderWidth: 1,
-    borderColor: Colors.rule,
-    padding: 22,
+  content: {
+    paddingBottom: 32,
   },
-  emptyTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 22,
-    color: Colors.encre,
-    lineHeight: 28,
-  },
-  emptySub: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.cacao,
-    marginTop: 8,
-    lineHeight: 20,
-  },
-  emptySteps: {
-    marginTop: 18,
-    gap: 14,
-  },
-  emptyStepRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-  },
-  emptyStepNum: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: Colors.terracotta,
-    shadowOpacity: 0.28,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
-  emptyStepNumText: {
-    fontFamily: "Fraunces_500Medium",
-    fontSize: 16,
-    color: Colors.creme,
-    marginTop: -1,
-  },
-  emptyStepText: {
-    flex: 1,
-    fontFamily: "Inter_500Medium",
-    fontSize: 14,
-    color: Colors.encre,
-    lineHeight: 20,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: Spacing.screen,
-    paddingTop: 4,
-    paddingBottom: 24,
-  },
-  hello: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 28,
-    color: Colors.encre,
-    lineHeight: 34,
-  },
-  avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+  overscroll: {
+    position: "absolute",
+    top: -600,
+    left: 0,
+    right: 0,
+    height: 600,
     backgroundColor: Colors.terracotta,
-    alignItems: "center",
-    justifyContent: "center",
   },
-  avatarText: {
-    fontFamily: "Fraunces_500Medium",
-    fontSize: 16,
-    color: Colors.creme,
+  statusStrip: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: Colors.terracotta,
   },
 
-  heroWrap: {
-    paddingHorizontal: Spacing.screen,
+  hero: {
+    backgroundColor: Colors.terracotta,
+    borderBottomLeftRadius: Radius.hero,
+    borderBottomRightRadius: Radius.hero,
+    paddingHorizontal: SIDE,
+    paddingBottom: 20,
+    overflow: "hidden",
   },
-  pasteWrap: {
-    paddingHorizontal: Spacing.screen,
-    marginTop: 14,
+  scene: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 49,
+    overflow: "hidden",
+  },
+  sun: {
+    position: "absolute",
+    right: -14,
+    bottom: -6,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    backgroundColor: Colors.miel,
+  },
+  camille: {
+    position: "absolute",
+    right: 22,
+  },
+  logoRow: {
+    flexDirection: "row",
+  },
+  logo: {
+    width: 48,
+    height: 48,
+  },
+  heroTitle: {
+    ...Fonts.hero,
+    color: Colors.blanc,
+    marginTop: 18,
+  },
+  heroTitleSmall: {
+    fontSize: 30,
+    lineHeight: 34,
+  },
+  heroSub: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 16,
+    lineHeight: 22,
+    color: Colors.blanc,
+    marginTop: 10,
+    width: 150,
   },
   pasteBtn: {
+    height: 58,
+    marginTop: 26,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
+    gap: 10,
     borderRadius: Radius.pill,
-    borderWidth: 1.5,
-    borderColor: Colors.terracotta,
+    backgroundColor: Colors.blanc,
   },
   pasteBtnText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
-    color: Colors.terracotta,
-  },
-  hero: {
-    borderRadius: Radius.card,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: Colors.rule,
-  },
-  heroLabel: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    color: Colors.sauge,
-    marginBottom: 14,
-  },
-  heroStat: {
-    fontFamily: "Fraunces_400Regular",
-    fontSize: 22,
-    color: Colors.encre,
-    lineHeight: 28,
-  },
-  heroSub: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.cacao,
-    marginTop: 6,
-  },
-  curveWrap: {
-    marginTop: 12,
-    marginBottom: 8,
-  },
-  heroEncourage: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 14,
-    color: Colors.sauge,
-    marginTop: 4,
+    fontSize: 17,
+    color: Colors.terracottaFonce,
   },
 
   section: {
-    paddingHorizontal: Spacing.screen,
-    marginTop: Spacing.section,
+    paddingHorizontal: SIDE,
+    marginTop: 26,
   },
-  systemLabel: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    marginBottom: 14,
+  heading: {
+    ...Fonts.heading,
+    marginBottom: 12,
+  },
+  headingInline: {
+    flexShrink: 1,
+    marginBottom: 0,
   },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 14,
+    gap: 12,
+    marginBottom: 12,
   },
   linkRow: {
     flexDirection: "row",
@@ -442,97 +392,101 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 12,
-    color: Colors.terracotta,
-    letterSpacing: 0.3,
+    fontSize: 15,
+    color: Colors.terracottaFonce,
   },
 
-  suggestionCard: {
-    backgroundColor: Colors.cremeDeep,
-    borderRadius: Radius.card,
-    padding: 14,
+  steps: {
+    gap: 10,
+  },
+  step: {
     flexDirection: "row",
-    gap: 14,
-    borderWidth: 1,
-    borderColor: Colors.rule,
+    alignItems: "center",
+    gap: 16,
+    borderRadius: Radius.tile,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+  },
+  stepNum: {
+    fontFamily: "Fraunces_900Black",
+    fontSize: 28,
+    lineHeight: 34,
+    width: 22,
+    textAlign: "center",
+    color: Colors.terracottaFonce,
+  },
+  stepText: {
+    flex: 1,
+    fontFamily: "Inter_500Medium",
+    fontSize: 16,
+    lineHeight: 22,
+    color: Colors.encre,
+  },
+
+  photo: {
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    backgroundColor: Colors.cremeDeep,
+  },
+  suggestionCard: {
+    flexDirection: "row",
+    minHeight: 132,
+    borderRadius: Radius.block,
+    overflow: "hidden",
+    backgroundColor: Colors.miel,
   },
   suggestionImage: {
-    width: 100,
-    height: 100,
-    borderRadius: Radius.cta,
-    backgroundColor: Colors.rule,
+    width: 148,
+    minHeight: 132,
   },
   suggestionBody: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    gap: 8,
   },
   suggestionTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
-    fontSize: 20,
-    color: Colors.encre,
-    lineHeight: 24,
+    ...Fonts.heading,
+    lineHeight: 25,
   },
-  pillRow: {
-    flexDirection: "row",
-    marginTop: 6,
-  },
-  saugePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-    backgroundColor: "rgba(138,154,123,0.18)",
-  },
-  saugePillText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    color: Colors.sauge,
-    letterSpacing: 0.3,
-  },
-  suggestionMeta: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: Colors.cacao,
-    marginTop: 4,
-  },
-  ghostCta: {
+  metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    marginTop: 6,
+    gap: 6,
   },
-  ghostCtaText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
-    color: Colors.terracotta,
+  metaText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 15,
+    color: Colors.encre,
   },
 
   carousel: {
     gap: 12,
-    paddingRight: Spacing.screen,
+    paddingHorizontal: SIDE,
   },
   miniCard: {
-    width: 160,
-    backgroundColor: Colors.cremeDeep,
-    borderRadius: Radius.cta,
+    width: 158,
+    borderRadius: Radius.tile,
     overflow: "hidden",
-    borderWidth: 1,
-    borderColor: Colors.rule,
   },
   miniImage: {
-    width: 160,
-    height: 120,
-    backgroundColor: Colors.rule,
+    width: 158,
+    height: 112,
   },
   miniBody: {
-    padding: 12,
-    gap: 8,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 14,
+    gap: 6,
   },
   miniTitle: {
-    fontFamily: "Fraunces_400Regular_Italic",
+    fontFamily: "Inter_600SemiBold",
     fontSize: 16,
-    color: Colors.encre,
     lineHeight: 20,
     minHeight: 40,
+    color: Colors.encre,
   },
   miniSourceRow: {
     flexDirection: "row",
@@ -540,27 +494,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   miniSource: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-    color: Colors.cacao,
     flex: 1,
-  },
-
-  footer: {
-    paddingHorizontal: Spacing.screen,
-    marginTop: Spacing.section + 8,
-    alignItems: "center",
-  },
-  footerRule: {
-    width: 28,
-    height: 1,
-    backgroundColor: Colors.rule,
-    marginBottom: 16,
-  },
-  footerText: {
-    fontFamily: "Fraunces_400Regular_Italic",
+    fontFamily: "Inter_400Regular",
     fontSize: 13,
     color: Colors.cacao,
-    textAlign: "center",
   },
 });

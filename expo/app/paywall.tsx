@@ -1,10 +1,12 @@
 /**
  * Paywall in-app — déclenché depuis le profil ou quand un user free atteint
- * son quota de 1 import offert à vie (cf. Edge Function imports/ code QUOTA_FREE_REACHED).
+ * son quota d'imports offerts (cf. Edge Function imports/ code QUOTA_FREE_REACHED).
  *
  * Comportement :
  *   - bouton de fermeture (X) en haut à droite
- *   - CTA "Commencer Premium" déclenche l'achat in-app réel (RevenueCat /
+ *   - annuel + mensuel visibles, les autres derrière "Voir toutes les formules"
+ *   - tout ce qui parle d'essai gratuit disparaît si le compte store n'y a plus droit
+ *   - le CTA déclenche l'achat in-app réel (RevenueCat /
  *     StoreKit, cf. hooks/usePurchases + lib/purchases)
  *   - bouton "Restaurer mes achats" (exigence App Store) + liens CGU/Confidentialité
  *   - dismiss → router.back()
@@ -12,7 +14,8 @@
  * Sur web / Expo Go / build sans clé RevenueCat, l'achat est inopérant
  * (supported=false) : le CTA affiche une alerte "indisponible", les prix
  * dessinés restent affichés. Les prix réels (localisés App Store) remplacent
- * automatiquement les prix dessinés dès que l'offre RevenueCat est chargée.
+ * automatiquement les prix dessinés dès que l'offre RevenueCat est chargée,
+ * et l'économie / le prix par mois de l'annuel sont calculés dessus.
  */
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -33,7 +36,11 @@ import * as Haptics from "expo-haptics";
 import { Colors, Radius, Spacing } from "@/constants/theme";
 import { PressableScale } from "@/components/PressableScale";
 import { Reveal } from "@/components/Reveal";
-import { usePurchases, type PlanId } from "@/hooks/usePurchases";
+import {
+  usePurchases,
+  type AnnualDeal,
+  type PlanId,
+} from "@/hooks/usePurchases";
 import { track } from "@/lib/analytics";
 
 type Plan = {
@@ -41,41 +48,21 @@ type Plan = {
   title: string;
   price: string;
   period: string;
-  trial?: string;
-  badge?: string;
 };
 
-const PLANS: Plan[] = [
-  {
-    id: "weekly",
-    title: "Hebdomadaire",
-    price: "3,49€",
-    period: "/ semaine",
-    trial: "3 jours gratuits, puis",
-  },
-  {
-    id: "monthly",
-    title: "Mensuel",
-    price: "5,99€",
-    period: "/ mois",
-    trial: "3 jours gratuits, puis",
-  },
-  {
-    id: "annual",
-    title: "Annuel",
-    price: "49,99€",
-    period: "/ an",
-    trial: "3 jours gratuits · soit 4,17€ / mois",
-    badge: "Économise 30%",
-  },
-  {
-    id: "lifetime",
-    title: "À vie",
-    price: "79,90€",
-    period: "paiement unique",
-    trial: "Paiement unique, sans essai",
-  },
+const MAIN_PLANS: Plan[] = [
+  { id: "annual", title: "Annuel", price: "49,99€", period: "/ an" },
+  { id: "monthly", title: "Mensuel", price: "5,99€", period: "/ mois" },
 ];
+
+const OTHER_PLANS: Plan[] = [
+  { id: "weekly", title: "Hebdomadaire", price: "3,49€", period: "/ semaine" },
+  { id: "lifetime", title: "À vie", price: "79,90€", period: "paiement unique" },
+];
+
+const ALL_PLANS = [...MAIN_PLANS, ...OTHER_PLANS];
+
+const DRAWN_ANNUAL_DEAL: AnnualDeal = { savingsPercent: 30, perMonth: "4,17€" };
 
 const BENEFITS = [
   "Beaucoup plus d'imports depuis TikTok & Instagram",
@@ -87,10 +74,58 @@ export default function PaywallScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<PlanId>("annual");
+  const [showAll, setShowAll] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
 
-  const { supported, purchase, restore, priceFor } = usePurchases();
+  const { supported, purchase, restore, priceFor, hasTrial, annualDeal } =
+    usePurchases();
+
+  const plans = showAll ? ALL_PLANS : MAIN_PLANS;
+  const deal = annualDeal ?? DRAWN_ANNUAL_DEAL;
+  const selectedPlan =
+    ALL_PLANS.find((p) => p.id === selected) ?? MAIN_PLANS[0];
+  const selectedHasTrial = hasTrial(selected);
+  const anyTrial = ALL_PLANS.some((p) => hasTrial(p.id));
+
+  const planNote = (id: PlanId): string | null => {
+    if (id === "lifetime") return "Paiement unique, sans essai";
+    const trial = hasTrial(id);
+    if (id === "annual" && deal.perMonth) {
+      const perMonth = `soit ${deal.perMonth} / mois`;
+      return trial ? `3 jours gratuits · ${perMonth}` : perMonth;
+    }
+    return trial ? "3 jours gratuits, puis" : null;
+  };
+
+  const trialSteps = [
+    {
+      when: "Aujourd'hui",
+      what: "Tu as accès à tout Premium, sans rien payer.",
+    },
+    {
+      when: "2 jours avant la fin",
+      what: "Tu reçois un rappel, si tes notifications sont activées.",
+    },
+    {
+      when: "Jour 3",
+      what: `Ton abonnement démarre à ${priceFor(selected, selectedPlan.price)} ${selectedPlan.period}, sauf si tu as annulé au moins 24 h avant.`,
+    },
+  ];
+
+  const legalText =
+    selected === "lifetime"
+      ? "Paiement unique : aucun abonnement, aucun renouvellement."
+      : selectedHasTrial
+        ? "Gratuit pendant 3 jours, puis renouvellement automatique au tarif indiqué. Pour ne rien payer, annule au moins 24 h avant la fin de l'essai. Annulable à tout moment dans les réglages de ton compte App Store."
+        : "Abonnement à renouvellement automatique au tarif indiqué. Annulable à tout moment dans les réglages de ton compte App Store.";
+
+  const ctaText =
+    selected === "lifetime"
+      ? "Débloquer à vie"
+      : selectedHasTrial
+        ? "Commencer mes 3 jours gratuits"
+        : "Passer en Premium";
 
   const haptic = (style: Haptics.ImpactFeedbackStyle) => {
     if (Platform.OS !== "web") {
@@ -101,6 +136,11 @@ export default function PaywallScreen() {
   const select = (id: PlanId) => {
     haptic(Haptics.ImpactFeedbackStyle.Light);
     setSelected(id);
+  };
+
+  const expandPlans = () => {
+    haptic(Haptics.ImpactFeedbackStyle.Light);
+    setShowAll(true);
   };
 
   const close = () => {
@@ -142,6 +182,11 @@ export default function PaywallScreen() {
         );
       } else if (res.cancelled) {
         // L'utilisateur a fermé la feuille d'achat — rien à signaler.
+      } else if (res.reason === "compte_non_reconnu") {
+        Alert.alert(
+          "Connexion au compte impossible",
+          "On n'a pas pu relier l'achat à ton compte. Vérifie ta connexion internet et réessaie.",
+        );
       } else if (res.reason === "package_introuvable") {
         Alert.alert(
           "Formule indisponible",
@@ -214,8 +259,9 @@ export default function PaywallScreen() {
 
         <Reveal delay={220}>
           <Text style={styles.subtitle}>
-            Essaie Premium 3 jours gratuitement. Tu changes d&apos;avis quand
-            tu veux.
+            {anyTrial
+              ? "Essaie Premium 3 jours gratuitement. Tu changes d'avis quand tu veux."
+              : "Tous les avantages Premium. Tu changes d'avis quand tu veux."}
           </Text>
         </Reveal>
 
@@ -233,15 +279,21 @@ export default function PaywallScreen() {
         </Reveal>
 
         <View style={styles.plans}>
-          {PLANS.map((p, i) => {
+          {plans.map((p, i) => {
             const isSelected = selected === p.id;
+            const price = priceFor(p.id, p.price);
+            const note = planNote(p.id);
+            const delay =
+              i < MAIN_PLANS.length
+                ? 420 + i * 70
+                : (i - MAIN_PLANS.length) * 70;
             return (
-              <Reveal key={p.id} delay={420 + i * 70}>
+              <Reveal key={p.id} delay={delay}>
                 <Pressable
                   onPress={() => select(p.id)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}
-                  accessibilityLabel={`${p.title} ${p.price} ${p.period}`}
+                  accessibilityLabel={`${p.title} ${price} ${p.period}`}
                 >
                   <View
                     style={[
@@ -249,9 +301,11 @@ export default function PaywallScreen() {
                       isSelected && styles.planCardSelected,
                     ]}
                   >
-                    {p.badge ? (
+                    {p.id === "annual" && deal.savingsPercent ? (
                       <View style={styles.planBadge}>
-                        <Text style={styles.planBadgeText}>{p.badge}</Text>
+                        <Text style={styles.planBadgeText}>
+                          Économise {deal.savingsPercent}%
+                        </Text>
                       </View>
                     ) : null}
 
@@ -266,15 +320,13 @@ export default function PaywallScreen() {
 
                     <View style={styles.planMid}>
                       <Text style={styles.planTitle}>{p.title}</Text>
-                      {p.trial ? (
-                        <Text style={styles.planTrial}>{p.trial}</Text>
+                      {note ? (
+                        <Text style={styles.planTrial}>{note}</Text>
                       ) : null}
                     </View>
 
                     <View style={styles.planRight}>
-                      <Text style={styles.planPrice}>
-                        {priceFor(p.id, p.price)}
-                      </Text>
+                      <Text style={styles.planPrice}>{price}</Text>
                       <Text style={styles.planPeriod}>{p.period}</Text>
                     </View>
                   </View>
@@ -284,13 +336,49 @@ export default function PaywallScreen() {
           })}
         </View>
 
-        <Reveal delay={780}>
-          <Text style={styles.legal}>
-            Gratuit pendant 3 jours, puis renouvellement automatique au tarif
-            indiqué. Aucun prélèvement si tu annules avant la fin de
-            l&apos;essai. Annulable à tout moment dans les réglages de ton
-            compte App Store.
-          </Text>
+        {showAll ? null : (
+          <Reveal delay={560}>
+            <Pressable
+              onPress={expandPlans}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Voir toutes les formules"
+              style={styles.showAll}
+            >
+              <Text style={styles.showAllText}>Voir toutes les formules</Text>
+            </Pressable>
+          </Reveal>
+        )}
+
+        <Reveal delay={640}>
+          {selectedHasTrial ? (
+            <View style={styles.timeline}>
+              <Text style={styles.timelineTitle}>
+                Comment se passe ton essai
+              </Text>
+              {trialSteps.map((step, i) => (
+                <View key={step.when} style={styles.timelineRow}>
+                  <View style={styles.timelineRail}>
+                    <View style={styles.timelineDot} />
+                    {i < trialSteps.length - 1 ? (
+                      <View style={styles.timelineLine} />
+                    ) : null}
+                  </View>
+                  <View
+                    style={[
+                      styles.timelineBody,
+                      i < trialSteps.length - 1 && styles.timelineBodyGap,
+                    ]}
+                  >
+                    <Text style={styles.timelineWhen}>{step.when}</Text>
+                    <Text style={styles.timelineWhat}>{step.what}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          <Text style={styles.legal}>{legalText}</Text>
         </Reveal>
       </ScrollView>
 
@@ -310,11 +398,7 @@ export default function PaywallScreen() {
           {purchasing ? (
             <ActivityIndicator color={Colors.creme} />
           ) : (
-            <Text style={styles.ctaText}>
-              {selected === "lifetime"
-                ? "Débloquer à vie"
-                : "Commencer mes 3 jours gratuits"}
-            </Text>
+            <Text style={styles.ctaText}>{ctaText}</Text>
           )}
         </PressableScale>
 
@@ -502,6 +586,69 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.cacao,
     marginTop: 1,
+  },
+  showAll: {
+    alignSelf: "center",
+    marginTop: 14,
+    paddingVertical: 4,
+  },
+  showAllText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+    color: Colors.terracotta,
+    textDecorationLine: "underline",
+  },
+  timeline: {
+    marginTop: 22,
+    padding: 16,
+    borderRadius: Radius.card,
+    backgroundColor: Colors.cremeDeep,
+  },
+  timelineTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
+    color: Colors.encre,
+    marginBottom: 14,
+  },
+  timelineRow: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  timelineRail: {
+    width: 12,
+    alignItems: "center",
+  },
+  timelineDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 999,
+    marginTop: 3,
+    backgroundColor: Colors.terracotta,
+  },
+  timelineLine: {
+    flex: 1,
+    width: 2,
+    marginTop: 3,
+    backgroundColor: Colors.rule,
+  },
+  timelineBody: {
+    flex: 1,
+    gap: 2,
+  },
+  timelineBodyGap: {
+    paddingBottom: 14,
+  },
+  timelineWhen: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    lineHeight: 18,
+    color: Colors.encre,
+  },
+  timelineWhat: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    lineHeight: 18,
+    color: Colors.cacao,
   },
   legal: {
     marginTop: 18,
